@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tales of Twin Forums on the Dark and Surface Web</title>
+<meta name="description" content="A computational comparison of the Silk Road forum (Dark Web) and its Surface Web twin r/SilkRoad: 1 million posts, 56,000 users, and why social ties keep people on Reddit but push them off the Dark Web.">
+<meta name="keywords" content="Dark Web, Surface Web, Silk Road, cryptomarkets, Reddit, anonymity, online communities, user sustainability, survival analysis, Cox proportional hazards, LIWC, topic modeling">
+<meta name="author" content="Zhicong Chen, Xiao Fan Liu">
+<meta name="theme-color" content="#0c0b11">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tales of Twin Forums on the Dark and Surface Web">
+<meta property="og:description" content="Same subject, same years, different anonymity. How social interaction shapes who stays and who leaves on the Silk Road forum versus r/SilkRoad.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tales of Twin Forums on the Dark and Surface Web">
+<meta name="twitter:description" content="On the Dark Web, the behaviors that keep people in a community are linked to leaving it sooner.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0b11'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%239887ef' stroke-width='2.4'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%23e76624' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Tales of Twin Forums on the Dark and Surface Web: Social Interactions and User Sustainability in Anonymous Online Communities",
+  "author": [
+    {"@type": "Person", "name": "Zhicong Chen", "affiliation": "Department of Communications and New Media, National University of Singapore", "sameAs": "https://orcid.org/0000-0003-0334-9454"},
+    {"@type": "Person", "name": "Xiao Fan Liu", "affiliation": "Department of Media and Communication, City University of Hong Kong", "sameAs": "https://orcid.org/0000-0001-8342-4623"}
+  ],
+  "isPartOf": {"@type": "Periodical", "name": "EPJ Data Science"},
+  "volumeNumber": "15",
+  "pagination": "8",
+  "datePublished": "2025-12-23",
+  "url": "https://link.springer.com/article/10.1140/epjds/s13688-025-00614-1",
+  "sameAs": "https://doi.org/10.1140/epjds/s13688-025-00614-1",
+  "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "keywords": "Dark Web, Surface Web, User Sustainability, Anonymous Online Communities",
+  "about": ["Silk Road", "cryptomarkets", "Reddit", "online anonymity", "survival analysis"],
+  "abstract": "The Dark Web provides a technically anonymous environment, yet users must still manage their online behaviors to maintain social anonymity within communities. We use a computational approach to examine social behaviors on the Dark Web and their impact on user sustainability. The strength of social interactions is lower on the Dark Web than on the Surface Web, while emotional valence is generally more positive. Strong social interactions and negative feedback are associated with reduced prolonged participation on the Dark Web, contrasting with their role in promoting user sustainability on the Surface Web."
+}
+</script>
+<style>
+:root{
+  --bg:#0c0b11; --surface:#16151d; --surface-2:#1d1c26; --line:#2a2935; --axis:#4a4957;
+  --ink:#efeef5; --ink-2:#a9a7b9; --ink-3:#8a889c;
+  --sr:#9887ef; --rd:#e76624;
+  --paper:#efe9df; --paper-ink:#16141c;
+  --radius:16px;
+  --sans:"Quattrocento Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif:var(--sans);
+  --mono:var(--sans);
+  --code:ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+img{max-width:100%;height:auto;display:block}
+sup{font-size:.65em}
+:focus-visible{outline:2px solid var(--ink-2);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:8px}
+.skip:focus{left:16px;z-index:200;background:#fff;color:#000;padding:8px 14px;border-radius:8px}
+.muted{color:var(--ink-2)}
+.mono{font-family:var(--mono)}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;gap:22px;height:60px;padding:0 24px;background:rgba(12,11,17,.8);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 14px/1 var(--sans);letter-spacing:.01em;white-space:nowrap}
+.brand svg{flex:none}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--ink-2);text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.nav-links a.on{color:var(--ink);background:rgba(255,255,255,.08)}
+.nav-gh{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--sans);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.nav-gh:hover{background:rgba(255,255,255,.06)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--bg) 0 50%,var(--paper) 50% 100%);padding:132px 0 0}
+.hero-deco{position:absolute;inset:0;pointer-events:none}
+.hero-deco svg{position:absolute;width:100%;height:100%}
+.hero-inner{position:relative;max-width:1120px;margin:0 auto;padding:0 24px;text-align:center}
+.blend{color:#fff;mix-blend-mode:difference}
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;margin:0}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.5rem,7vw,5.4rem);line-height:.98;letter-spacing:-.025em;margin:22px 0 0}
+.hero h1 .l2{display:block;font-weight:400;font-style:italic;letter-spacing:-.02em;margin-top:.08em}
+.subtitle{font-family:var(--serif);font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.4;max-width:36ch;margin:26px auto 0}
+.authors{font-size:15px;margin:26px 0 0}
+.authors a{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.affil{font-size:12.5px;margin:6px 0 0;opacity:.85}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font:500 14px/1 var(--sans);text-decoration:none;border:1px solid rgba(255,255,255,.18);background:#1d1c26;color:#fff;cursor:pointer;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px);background:#26252f}
+.btn.primary{background:#fff;color:#111;border-color:#fff}
+.btn.primary:hover{background:#f1f0f6}
+.btn svg{flex:none}
+.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:60px}
+.twin{padding:30px 40px 46px;display:flex;flex-direction:column}
+.twin-dark{align-items:flex-end;text-align:right;color:var(--ink)}
+.twin-surface{align-items:flex-start;text-align:left;color:var(--paper-ink)}
+.tag{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.sw-sr{background:var(--sr)} .sw-rd{background:var(--rd)}
+.twin h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.35rem,2.8vw,2.1rem);line-height:1.1;margin:12px 0 4px;letter-spacing:-.01em}
+.twin .meta{font-size:13px;opacity:.72;margin:0}
+.twin dl{display:flex;gap:30px;margin:24px 0 0}
+.twin dl div{display:flex;flex-direction:column-reverse}
+.twin dt{font-size:12px;opacity:.7;margin-top:2px}
+.twin dd{margin:0;font:600 clamp(1.3rem,2.8vw,2rem)/1.1 var(--sans);letter-spacing:-.01em}
+.scroll-cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;text-decoration:none}
+
+/* ---------- Sections ---------- */
+.section{padding:108px 0 24px}
+.kicker{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.section h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.95rem,4.2vw,3.1rem);line-height:1.08;letter-spacing:-.018em;margin:18px 0 16px;max-width:22ch}
+.lede{font-size:1.12rem;line-height:1.7;color:var(--ink-2);max-width:64ch;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+.card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:var(--radius);padding:26px}
+.card h3{font-family:var(--serif);font-weight:500;font-size:1.3rem;line-height:1.25;margin:0 0 6px}
+.card-sub{font-size:14px;color:var(--ink-2);margin:0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.mt-l{margin-top:44px}.mt-m{margin-top:24px}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* At a glance */
+.pull{font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.35rem);line-height:1.22;letter-spacing:-.012em;max-width:30ch;margin:22px 0 0}
+.pull em{font-style:italic;color:var(--ink)}
+.finding{position:relative;display:flex;flex-direction:column;gap:10px}
+.finding .num{font:500 12px/1 var(--mono);color:var(--ink-3);letter-spacing:.1em}
+.finding h3{font-size:1.45rem;margin:4px 0 0}
+.finding p{margin:0;color:var(--ink-2);font-size:15px}
+.stat{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
+.stat b{display:block;font:600 2.4rem/1.05 var(--sans);letter-spacing:-.02em}
+.stat span{display:block;font-size:13px;line-height:1.55;color:var(--ink-2);min-height:4.65em}
+.abstract{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.abstract h3{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin:6px 0 14px}
+.abstract p{margin:0;font-size:1.02rem;line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink-2);border:1px solid rgba(255,255,255,.06)}
+
+/* Data */
+.ttable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ttable th,.ttable td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ttable thead th{font-weight:500;font-size:13px;color:var(--ink-2);border-bottom-color:var(--axis)}
+.ttable thead th .swatch{margin-right:8px}
+.ttable tbody th{font-weight:500;color:var(--ink-2);width:22%}
+.ttable td.num{font-variant-numeric:tabular-nums}
+.ttable tr:last-child th,.ttable tr:last-child td{border-bottom:0}
+.chart-head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.key-line{display:inline-block;width:16px;height:2px;border-radius:2px}
+.key-rect{display:inline-block;width:10px;height:10px;border-radius:2px}
+.k-sr{background:var(--sr)} .k-rd{background:var(--rd)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.seg button{font:500 13px/1 var(--sans);color:var(--ink-2);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.chart-host{position:relative;width:100%;min-height:120px}
+.chart{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sans);touch-action:pan-y}
+.chart .grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.chart .axis{stroke:var(--axis);stroke-width:1;shape-rendering:crispEdges}
+.chart .tick{fill:var(--ink-2);font-size:11.5px;font-variant-numeric:tabular-nums}
+.chart .note{fill:var(--ink-2);font-size:12px}
+.chart .rowlabel{fill:var(--ink);font-size:13.5px;font-weight:500}
+.chart .rowlabel tspan.ns{fill:var(--ink-3);font-weight:400}
+.chart .val{fill:var(--ink);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.chart .endlabel{fill:var(--ink);font-size:12.5px;font-weight:500}
+.chart .event{stroke:var(--ink-3);stroke-width:1;shape-rendering:crispEdges}
+.chart .cross{stroke:var(--ink-3);stroke-width:1;shape-rendering:crispEdges}
+.chart .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .l-sr{stroke:var(--sr)} .chart .l-rd{stroke:var(--rd)}
+.chart .a-sr{fill:var(--sr);opacity:.1} .chart .a-rd{fill:var(--rd);opacity:.1}
+.chart .band-sr{fill:var(--sr);opacity:.24} .chart .band-rd{fill:var(--rd);opacity:.24}
+.chart .dot{stroke:var(--surface);stroke-width:2}
+.chart .d-sr,.chart .b-sr{fill:var(--sr)} .chart .d-rd,.chart .b-rd{fill:var(--rd)}
+.chart .faded{opacity:.42}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .barhit{fill:transparent;outline:none}
+.chart path.b-sr,.chart path.b-rd,.chart .val,.chart .rowlabel{pointer-events:none}
+.chart .barhit:hover+path,.chart .barhit:focus+path{filter:brightness(1.18)}
+.chart:focus{outline:none}
+.chart:focus-visible{outline:2px solid var(--ink-2);outline-offset:6px;border-radius:8px}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.55}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.notes b{display:block;font:600 1.75rem/1.1 var(--sans);letter-spacing:-.015em}
+.notes span{font-size:13.5px;color:var(--ink-2)}
+/* HTML bars */
+.hbars{display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:12px;align-items:center;font-size:13px;padding:2px 4px;border-radius:6px;outline-offset:1px}
+.hrow:hover,.hrow:focus-visible{background:rgba(255,255,255,.035)}
+.hlab{color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htrack{display:flex;align-items:center;gap:8px;min-width:0}
+.hbar{height:14px;border-radius:0 4px 4px 0;flex:none;min-width:2px}
+.hbar.b-sr{background:var(--sr)} .hbar.b-rd{background:var(--rd)}
+.hval{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabpanel[hidden]{display:none}
+/* Table views */
+details.tv{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+details.tv summary{cursor:pointer;color:var(--ink-2);font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:8px}
+details.tv summary::-webkit-details-marker{display:none}
+details.tv summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details.tv[open] summary::before{transform:rotate(45deg)}
+details.tv summary:hover{color:var(--ink)}
+.tv-scroll{overflow:auto;max-height:340px;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+.tv table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tv th,.tv td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv th:first-child,.tv td:first-child{text-align:left}
+.tv thead th{position:sticky;top:0;background:var(--surface-2);color:var(--ink-2);font-weight:500}
+
+/* Method */
+.rq{display:flex;flex-direction:column;gap:8px}
+.rq .label{font:500 12px/1 var(--mono);color:var(--ink-3);letter-spacing:.12em}
+.rq p{margin:0;font-family:var(--serif);font-size:1.15rem;line-height:1.4}
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:step;position:relative}
+.step{position:relative;padding:26px 22px 0 0}
+.step::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--axis)}
+.step:last-child::before{right:auto;width:24px}
+.step .pip{position:absolute;top:4px;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink-2)}
+.step .n{font:500 11.5px/1 var(--mono);color:var(--ink-3);letter-spacing:.12em;display:block;margin:10px 0 8px}
+.step h3{font-family:var(--serif);font-weight:500;font-size:1.2rem;margin:0 0 6px}
+.step p{margin:0;font-size:14px;color:var(--ink-2)}
+.step .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.measures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.measure{background:var(--surface);padding:22px}
+.measure h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.measure p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.measure .role{display:inline-block;margin-top:12px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.formula{font-family:var(--serif);font-size:1.25rem;text-align:center;padding:24px 16px;margin:0;letter-spacing:.01em}
+.formula i{font-style:italic}
+.formula-note{font-size:13.5px;color:var(--ink-2);text-align:center;max-width:70ch;margin:0 auto}
+
+/* Topics */
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:stretch}
+.chart .vlink{fill:none;stroke:url(#vgrad);stroke-width:1.5;opacity:.55;transition:opacity .15s,stroke-width .15s;pointer-events:none}
+.chart .vtext{fill:var(--ink);font-size:13px;font-weight:500;transition:opacity .15s}
+.chart .vrank{fill:var(--ink-3);font:500 10.5px var(--mono)}
+.chart .vword{outline:none}
+.chart .vword.solo .vtext{fill:var(--ink-3);font-weight:400}
+.chart .vdot-solo{fill:var(--ink-3)}
+.chart.hl .vlink{opacity:.1}
+.chart.hl .vword .vtext{opacity:.4}
+.chart.hl .vlink.on{opacity:1;stroke-width:2.5}
+.chart.hl .vword.on .vtext{opacity:1}
+.chart .vword:focus-visible .vtext{text-decoration:underline}
+.chart .tlabel{fill:var(--ink-2);font-size:12px;transition:fill .15s}
+.chart .tlabel.sm{font-size:11px}
+.chart .trow{pointer-events:none}
+.chart .barhit:hover+.trow path,.chart .barhit:focus+.trow path{filter:brightness(1.18)}
+.chart .barhit:hover+.trow .tlabel,.chart .barhit:focus+.trow .tlabel{fill:var(--ink)}
+.topic-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.topic-tools>div:last-child{flex:0 1 340px;min-width:min(340px,100%)}
+.search{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 16px;width:100%}
+.search input{background:none;border:0;color:var(--ink);font:14px var(--sans);outline:none;width:100%}
+.search input::placeholder{color:var(--ink-3)}
+.search:focus-within{border-color:var(--ink-3)}
+.topic-count{font-size:13px;color:var(--ink-2)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.topic{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.topic header{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.topic .tn{font:500 12px/1 var(--mono);color:var(--ink-3);min-width:26px}
+.topic h4{margin:0;font-size:15px;font-weight:600}
+.kw{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;margin-top:6px}
+.kw .key-line{margin-top:10px}
+.kw .chips{gap:4px}
+.kw .chip{font-size:11.5px;padding:3px 8px}
+.chip.hit{background:rgba(255,255,255,.18);color:var(--ink);border-color:rgba(255,255,255,.3)}
+.empty{color:var(--ink-2);font-size:14px;padding:20px 0}
+
+/* Interactions */
+.metric{display:flex;flex-direction:column;gap:14px}
+.metric h3{font-size:1.2rem;margin:0}
+.metric .card-sub{margin-top:2px}
+.metric .hbars{gap:8px}
+.metric .hrow{grid-template-columns:118px minmax(0,1fr)}
+.metric-foot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.metric-foot b{font:600 1.35rem/1 var(--sans);color:var(--ink);letter-spacing:-.01em}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.voice h3{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;font-weight:600;margin:0 0 4px}
+.voice blockquote{margin:16px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line);font-family:var(--serif);font-size:1.08rem;line-height:1.5}
+.voice blockquote+blockquote{margin-top:14px}
+.voice .gloss{margin:16px 0 0;font-size:13.5px;color:var(--ink-2)}
+
+/* Survival */
+.km-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px;align-items:start}
+.tiles{display:flex;flex-direction:column;gap:12px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tile .tl{font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+.tile .tv2{display:flex;flex-direction:column;gap:4px}
+.tile .row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.tile .row b{font:600 1.45rem/1.1 var(--sans);color:var(--ink);letter-spacing:-.01em;min-width:4.2ch}
+.tile .big{font:600 2.2rem/1 var(--sans);letter-spacing:-.02em;margin:0}
+.flip-axis-cap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);margin-top:4px;gap:12px}
+.reg{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.reg th,.reg td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.reg th:first-child,.reg td:first-child{text-align:left;white-space:normal}
+.reg thead th{color:var(--ink-2);font-weight:500}
+.reg td small{display:block;color:var(--ink-3);font-size:11.5px}
+.reg tr.sep td{border-top:1px solid var(--axis)}
+
+/* Implications */
+.impl h3{font-size:1.25rem}
+.impl p{margin:0;color:var(--ink-2);font-size:15px}
+.impl .icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:16px}
+.wide-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.wide-note p{margin:0;color:var(--ink-2)}
+details.limits{margin-top:18px}
+details.limits summary{cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:10px}
+details.limits summary::-webkit-details-marker{display:none}
+details.limits summary::before{content:"+";font:500 18px/1 var(--mono);color:var(--ink-2);width:14px}
+details.limits[open] summary::before{content:"−"}
+details.limits ul{margin:14px 0 0;padding-left:22px;color:var(--ink-2);font-size:14.5px}
+details.limits li+li{margin-top:8px}
+
+/* Cite */
+.bib-wrap{position:relative}
+.bib{font:13px/1.7 var(--code);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:0;overflow-x:auto;white-space:pre;color:var(--ink-2)}
+.bib b{color:var(--ink);font-weight:500}
+.copy{position:absolute;top:12px;right:12px;font:500 12px/1 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.copy:hover{background:#292834}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.share a,.share button{font:500 13px/1 var(--sans);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+.share a:hover,.share button:hover{background:rgba(255,255,255,.06)}
+.refs{list-style:none;margin:0;padding:0}
+.refs li{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.refs li:last-child{border-bottom:0}
+.refs a{color:var(--ink)}
+.refs em{color:var(--ink)}
+
+/* Footer */
+footer{margin-top:110px;border-top:1px solid var(--line);padding:46px 0 56px;font-size:13.5px;color:var(--ink-2)}
+.foot{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+.foot h4{margin:0 0 10px;color:var(--ink);font-size:13px;font-weight:600}
+.foot p{margin:0 0 6px}
+.foot a{color:var(--ink)}
+
+/* Tooltip */
+.tip{position:fixed;z-index:100;pointer-events:none;background:#24232e;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45);min-width:150px;max-width:320px}
+.tip[hidden]{display:none}
+.tip-title{color:var(--ink-2);font-size:11.5px;margin-bottom:6px}
+.tip-row{display:flex;align-items:center;gap:8px}
+.tip-row+.tip-row{margin-top:3px}
+.tip-row strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip-name{color:var(--ink-2)}
+.tip-key{width:12px;height:2px;border-radius:2px;flex:none}
+
+/* Responsive */
+@media (max-width:1100px){
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .measures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .km-layout{grid-template-columns:minmax(0,1fr)}
+  .tiles{flex-direction:row;flex-wrap:wrap}
+  .tile{flex:1 1 200px}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .nav-gh span{display:none}
+  .brand span{display:none}
+  .grid-2,.grid-3,.voices,.figs,.topics,.wide-note,.abstract{grid-template-columns:minmax(0,1fr)}
+  .twin{padding:22px 14px 40px}
+  .twin dl{flex-direction:column;gap:12px}
+  .section{padding-top:84px}
+  .card{padding:20px}
+  .hrow{grid-template-columns:minmax(90px,130px) minmax(0,1fr)}
+  .metric .hrow{grid-template-columns:100px minmax(0,1fr)}
+  .notes{grid-template-columns:minmax(0,1fr)}
+  .foot{grid-template-columns:minmax(0,1fr)}
+  .table-card{padding:4px 6px!important}
+  .ttable{font-size:13px}
+  .ttable th,.ttable td{padding:10px 7px}
+}
+@media (max-width:520px){
+  .grid-4,.measures,.pipeline{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:108px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Twin Forums, back to top">
+    <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#9887ef" stroke-width="2"/><circle cx="17" cy="9" r="7" fill="none" stroke="#e76624" stroke-width="2"/></svg>
+    <span>Twin Forums</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#findings">Findings</a>
+    <a href="#data">Data</a>
+    <a href="#method">Method</a>
+    <a href="#topics">Topics</a>
+    <a href="#interactions">Interactions</a>
+    <a href="#survival">Survival</a>
+    <a href="#implications">Implications</a>
+    <a href="#cite">Cite</a>
+  </nav>
+  <a class="nav-gh" href="#" data-repo hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    <span>GitHub</span>
+  </a>
+</header>
+
+<section class="hero" id="top" aria-labelledby="title">
+  <div class="hero-deco" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#e76624" fill-opacity=".28"/></pattern>
+        <linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="mR"><rect x="600" y="0" width="600" height="800" fill="url(#fadeR)"/></mask>
+      </defs>
+      <g fill="none" stroke="#9887ef">
+        <circle cx="300" cy="420" r="60" stroke-opacity=".34"/>
+        <circle cx="300" cy="420" r="120" stroke-opacity=".26"/>
+        <circle cx="300" cy="420" r="185" stroke-opacity=".2"/>
+        <circle cx="300" cy="420" r="255" stroke-opacity=".15"/>
+        <circle cx="300" cy="420" r="330" stroke-opacity=".11"/>
+        <circle cx="300" cy="420" r="410" stroke-opacity=".08"/>
+      </g>
+      <rect x="600" y="0" width="600" height="800" fill="url(#dots)" mask="url(#mR)"/>
+    </svg>
+  </div>
+  <div class="hero-inner">
+    <p class="eyebrow blend">Computational social science · Dark Web studies</p>
+    <h1 id="title" class="blend">Tales of Twin Forums<span class="l2">on the Dark &amp; Surface Web</span></h1>
+    <p class="subtitle blend">Social interactions and user sustainability in anonymous online communities</p>
+    <p class="authors blend">
+      <a href="https://orcid.org/0000-0003-0334-9454" rel="noopener">Zhicong Chen</a><sup>1</sup>
+      &nbsp;&amp;&nbsp;
+      <a href="https://orcid.org/0000-0001-8342-4623" rel="noopener">Xiao Fan Liu</a><sup>2,*</sup>
+    </p>
+    <p class="affil blend"><sup>1</sup> National University of Singapore &nbsp;·&nbsp; <sup>2</sup> City University of Hong Kong &nbsp;·&nbsp; <sup>*</sup> Corresponding author</p>
+    <div class="cta">
+      <a class="btn primary" href="#findings">Explore the findings
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn" href="#" data-paper hidden>Read the paper</a>
+      <a class="btn" href="#cite">Cite this work</a>
+    </div>
+    <div class="twins">
+      <div class="twin twin-dark">
+        <span class="tag"><i class="swatch sw-sr"></i>Dark Web</span>
+        <h2>Silk Road forum</h2>
+        <p class="meta">Tor hidden service · Jun 2011 – Nov 2013</p>
+        <dl>
+          <div><dt>users</dt><dd data-count="39514">39,514</dd></div>
+          <div><dt>threads</dt><dd data-count="81408">81,408</dd></div>
+          <div><dt>posts</dt><dd data-count="872961">872,961</dd></div>
+        </dl>
+      </div>
+      <div class="twin twin-surface">
+        <span class="tag"><i class="swatch sw-rd"></i>Surface Web</span>
+        <h2>r/SilkRoad</h2>
+        <p class="meta">Subreddit on Reddit · May 2011 – Oct 2013</p>
+        <dl>
+          <div><dt>users</dt><dd data-count="16623">16,623</dd></div>
+          <div><dt>threads</dt><dd data-count="14071">14,071</dd></div>
+          <div><dt>posts</dt><dd data-count="183306">183,306</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+
+<!-- ============ 01 FINDINGS ============ -->
+<section class="section" id="findings" aria-labelledby="findings-h">
+  <div class="wrap">
+    <p class="kicker">01 · At a glance</p>
+    <h2 id="findings-h" class="reveal">Same market, same years, opposite social dynamics.</h2>
+    <p class="pull reveal">On the Dark Web, the behaviors that keep people in a community (social talk, reciprocity, even criticism) are <em>linked to leaving it sooner</em>.</p>
+
+    <div class="grid-3 mt-l">
+      <article class="card finding reveal">
+        <span class="num">FINDING 01 · RQ1</span>
+        <h3>Quieter</h3>
+        <p>Dark Web users use fewer social words and reciprocate less in the reply network than their Surface Web counterparts.</p>
+        <div class="stat"><b>−22%</b><span>network reciprocity on the Silk Road forum (0.294 vs 0.376 on r/SilkRoad)</span></div>
+      </article>
+      <article class="card finding reveal">
+        <span class="num">FINDING 02 · RQ2</span>
+        <h3>Kinder</h3>
+        <p>Yet the replies they receive are warmer: more positive and slightly less negative feedback than on Reddit.</p>
+        <div class="stat"><b>+26%</b><span>positive feedback received on the Silk Road forum (0.029 vs 0.023)</span></div>
+      </article>
+      <article class="card finding reveal">
+        <span class="num">FINDING 03 · RQ3</span>
+        <h3>Flipped</h3>
+        <p>Social words, reciprocity and negative feedback go with staying longer on Reddit but with leaving sooner on the Dark Web.</p>
+        <div class="stat"><b>1.79×</b><span>hazard of exit on the Dark Web forum, holding behavior constant (Cox model 1)</span></div>
+      </article>
+    </div>
+
+    <div class="card abstract mt-l reveal">
+      <div>
+        <h3>Abstract</h3>
+        <div class="chips"><span class="chip">Dark Web</span><span class="chip">Surface Web</span><span class="chip">User sustainability</span><span class="chip">Anonymous online communities</span></div>
+      </div>
+      <p>The Dark Web provides a technically anonymous environment, yet users must still manage their online behaviors to maintain social anonymity within communities. Such dynamics may influence continued participation. In this study, we use a computational approach to examine social behaviors on the Dark Web and their impact on user sustainability. Our results indicate that the strength of social interactions is lower on the Dark Web than on the Surface Web, while emotional valence is generally more positive. Moreover, strong social interactions and negative feedback are associated with reduced prolonged participation on the Dark Web, contrasting with their role in promoting user sustainability on the Surface Web. These findings suggest that Dark Web users, who typically engage with clear task-oriented goals, may exhibit benevolence toward peers through restrained social activity, yet maintain relatively tenuous connections to the broader community.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 DATA ============ -->
+<section class="section" id="data" aria-labelledby="data-h">
+  <div class="wrap">
+    <p class="kicker">02 · The twins</p>
+    <h2 id="data-h" class="reveal">One subject, two shades of anonymity.</h2>
+    <p class="lede reveal">Silk Road was the first large cryptomarket, reachable only through Tor, until the FBI shut it down in October 2013. Its forum had a public twin: <strong>r/SilkRoad</strong>, a subreddit where people discussed the same market on the open web, over the same years. Comparing the two lets us ask how anonymity, rather than subject matter, shapes social life online.</p>
+
+    <div class="card table-card mt-l reveal" style="padding:8px 12px;overflow-x:auto">
+      <table class="ttable">
+        <caption class="sr-only" style="position:absolute;left:-9999px">Comparison of the two forums</caption>
+        <thead><tr><th scope="col"></th><th scope="col"><span class="swatch sw-sr"></span>Silk Road forum</th><th scope="col"><span class="swatch sw-rd"></span>r/SilkRoad</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Where</th><td>Tor hidden service (Dark Web)</td><td>Subreddit on Reddit (Surface Web)</td></tr>
+          <tr><th scope="row">Anonymity</th><td>Technical: IP addresses and identities concealed by Tor relays</td><td>Pseudonymous: traceable by platforms, ISPs and law enforcement</td></tr>
+          <tr><th scope="row">Time range</th><td class="num">18 Jun 2011 – 23 Nov 2013</td><td class="num">23 May 2011 – 31 Oct 2013</td></tr>
+          <tr><th scope="row">Users</th><td class="num">39,514</td><td class="num">16,623</td></tr>
+          <tr><th scope="row">Threads</th><td class="num">81,408</td><td class="num">14,071 submissions</td></tr>
+          <tr><th scope="row">Posts</th><td class="num">872,961</td><td class="num">183,306 comments</td></tr>
+          <tr><th scope="row">Reply structure</th><td>Flat: every post replies to its thread</td><td>Nested comment trees (treated as replies to the thread)</td></tr>
+          <tr><th scope="row">Source</th><td><a href="https://gwern.net/dnm-archive" rel="noopener">Darknet Market Archives</a> (Branwen et al., 2015)</td><td><a href="https://ojs.aaai.org/index.php/ICWSM/article/view/7347" rel="noopener">Pushshift Reddit dataset</a> (Baumgartner et al., 2020)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card mt-m reveal">
+      <div class="chart-head">
+        <div>
+          <h3 id="tl-title">Monthly activity on the twin forums</h3>
+          <p class="card-sub">May 2011 – November 2013. Hover or use the arrow keys to read each month.</p>
+          <div class="legend">
+            <span><i class="key-line k-sr"></i>Silk Road forum · Dark Web</span>
+            <span><i class="key-line k-rd"></i>r/SilkRoad · Surface Web</span>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Measure">
+          <button type="button" data-tl="posts" aria-pressed="true">Posts</button>
+          <button type="button" data-tl="users" aria-pressed="false">Active users</button>
+        </div>
+      </div>
+      <div class="chart-host" id="timeline"></div>
+      <div class="notes">
+        <div><b>−61%</b><span>drop in Silk Road forum posts from September to October 2013, the month the FBI shut the market down</span></div>
+        <div><b>25,813</b><span>posts on r/SilkRoad in October 2013, its busiest month, as discussion moved to the open web</span></div>
+      </div>
+      <p class="caption">Computed from the archived forum posts. Active users are distinct usernames posting in a month (deleted accounts excluded).</p>
+      <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-timeline"></div></details>
+    </div>
+
+    <div class="card mt-m reveal">
+      <div class="chart-head">
+        <div>
+          <h3>Inside the Silk Road forum</h3>
+          <p class="card-sub">Where the 872,961 Dark Web posts were written, and who wrote them.</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Silk Road forum breakdown">
+          <button type="button" role="tab" id="tab-sub" aria-controls="panel-sub" aria-selected="true">Subforums</button>
+          <button type="button" role="tab" id="tab-rank" aria-controls="panel-rank" aria-selected="false" tabindex="-1">Member ranks</button>
+        </div>
+      </div>
+      <div class="tabpanel" id="panel-sub" role="tabpanel" aria-labelledby="tab-sub">
+        <div class="hbars" id="subforums"></div>
+        <p class="caption">Posts per subforum. The newcomer board alone holds 26% of all posts.</p>
+        <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-subforums"></div></details>
+      </div>
+      <div class="tabpanel" id="panel-rank" role="tabpanel" aria-labelledby="tab-rank" hidden>
+        <div class="hbars" id="ranks"></div>
+        <p class="caption">Accounts by forum rank. Three in four accounts never progressed beyond “Newbie”, which fits the high turnover seen in the survival analysis.</p>
+        <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-ranks"></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 METHOD ============ -->
+<section class="section" id="method" aria-labelledby="method-h">
+  <div class="wrap">
+    <p class="kicker">03 · Method</p>
+    <h2 id="method-h" class="reveal">From a million posts to survival curves.</h2>
+    <p class="lede reveal">We shift attention from what cryptomarkets sell to how their users talk, combining text mining, network analysis and survival analysis to ask three questions.</p>
+
+    <div class="grid-3 mt-l">
+      <div class="card rq reveal"><span class="label">RQ1</span><p>How do patterns of social interaction (language use, reciprocity) differ between Dark Web and Surface Web forums?</p></div>
+      <div class="card rq reveal"><span class="label">RQ2</span><p>How does feedback, positive or negative, shape participation in these two contexts?</p></div>
+      <div class="card rq reveal"><span class="label">RQ3</span><p>How do social interactions and feedback influence user sustainability in anonymous versus public communities?</p></div>
+    </div>
+
+    <div class="pipeline mt-l reveal" aria-label="Analysis pipeline">
+      <div class="step"><span class="pip"></span><span class="n">STEP 1</span><h3>Collect</h3><p>Full forum histories from the Darknet Market Archives and Pushshift: 1,056,267 posts by 56,137 accounts.</p><div class="tools"><span class="chip">JSON</span><span class="chip">pandas</span></div></div>
+      <div class="step"><span class="pip"></span><span class="n">STEP 2</span><h3>Read</h3><p>Clean the text, keep nouns, and fit LDA topic models to test comparability. Score every post with LIWC dictionaries.</p><div class="tools"><span class="chip">NLTK</span><span class="chip">gensim LDA</span><span class="chip">LIWC</span></div></div>
+      <div class="step"><span class="pip"></span><span class="n">STEP 3</span><h3>Connect</h3><p>Build directed reply networks (39,515 nodes and 390,972 ties; 14,297 nodes and 61,134 ties) and measure each user’s position.</p><div class="tools"><span class="chip">networkx</span></div></div>
+      <div class="step"><span class="pip"></span><span class="n">STEP 4</span><h3>Survive</h3><p>Track each user’s active lifetime in days, then model exit with Kaplan–Meier curves and Cox proportional hazards.</p><div class="tools"><span class="chip">lifelines</span><span class="chip">R survival</span></div></div>
+    </div>
+
+    <div class="measures mt-l reveal">
+      <div class="measure"><h4>Use of social words</h4><p>Share of words in a user’s posts from LIWC’s “social” category: family, friends, sharing, helping.</p><span class="role">Interaction strength</span></div>
+      <div class="measure"><h4>Network reciprocity</h4><p>Share of a user’s reply ties that are mutual: A replied to B and B replied to A.</p><span class="role">Interaction strength</span></div>
+      <div class="measure"><h4>Positive / negative feedback</h4><p>Share of positive- and negative-emotion words (LIWC) in the replies a user <em>receives</em>.</p><span class="role">Feedback</span></div>
+      <div class="measure"><h4>Expansiveness</h4><p>Out-degree centrality in the reply network, normalized by network size for a fair comparison.</p><span class="role">Control</span></div>
+    </div>
+
+    <div class="card mt-m reveal">
+      <p class="formula" aria-label="Cox proportional hazards model: h of t given x equals h zero of t times the exponential of beta one x one plus through beta k x k">
+        <i>h</i>(<i>t</i> | <b>x</b><sub><i>i</i></sub>) = <i>h</i><sub>0</sub>(<i>t</i>) · exp(<i>β</i><sub>1</sub><i>x</i><sub><i>i</i>1</sub> + … + <i>β</i><sub><i>k</i></sub><i>x</i><sub><i>ik</i></sub>)
+      </p>
+      <p class="formula-note">A user <strong>exits</strong> if they post nothing in the final 180 days of observation. Otherwise they are right-censored, since the FBI shutdown ended the Silk Road forum from outside. A positive β means a behavior is associated with a higher hazard of leaving.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 TOPICS ============ -->
+<section class="section" id="topics" aria-labelledby="topics-h">
+  <div class="wrap">
+    <p class="kicker">04 · Comparability</p>
+    <h2 id="topics-h" class="reveal">Both sides were having the same conversation.</h2>
+    <p class="lede reveal">Before comparing behavior, we checked that the forums discussed the same things. Fifteen of each forum’s 20 most distinctive nouns are shared (<em>vendor, time, order, way, account, post</em>). A 16-topic LDA model fitted on the merged corpus (topic coherence peaked at <strong>K = 16</strong>) gives closely matching topic shares. Differences in behavior are therefore unlikely to come from differences in subject matter.</p>
+
+    <div class="figs mt-l">
+      <div class="card reveal">
+        <div class="chart-head">
+          <div>
+            <h3>Same words, nearly the same order</h3>
+            <p class="card-sub">The 20 most distinctive nouns in each forum. Links join words that appear on both lists.</p>
+          </div>
+        </div>
+        <div class="chart-host" id="vocab"></div>
+        <p class="caption">Ranked by summed TF-IDF weight over all archived posts in each forum, stop words removed. Hover or focus a word for its rank and the share of posts that contain it.</p>
+        <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-vocab"></div></details>
+      </div>
+      <div class="card reveal">
+        <div class="chart-head">
+          <div>
+            <h3>Same topics, same proportions</h3>
+            <p class="card-sub">Share of posts by dominant topic in the 16-topic LDA model fitted on both forums.</p>
+            <div class="legend">
+              <span><i class="key-rect k-sr"></i>Silk Road forum</span>
+              <span><i class="key-rect k-rd"></i>r/SilkRoad</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-host" id="topicshare"></div>
+        <p class="caption">Shares as reported in the paper, rounded to 0.1 points and sorted by size. Hover or focus a row for the full topic label; each topic’s keywords are in the explorer below.</p>
+        <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-topicshare"></div></details>
+      </div>
+    </div>
+
+    <div class="card mt-m reveal">
+      <div class="topic-tools">
+        <div>
+          <h3>Topic explorer</h3>
+          <p class="card-sub">Top keywords per topic in each forum, with an inferred label (Table 3).</p>
+          <div class="legend">
+            <span><i class="key-line k-sr"></i>Silk Road forum keywords</span>
+            <span><i class="key-line k-rd"></i>r/SilkRoad keywords</span>
+          </div>
+        </div>
+        <div>
+          <label class="search"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="topic-q" type="search" placeholder="Filter topics, e.g. pgp, vendor, law" aria-label="Filter topics by keyword"></label>
+          <p class="topic-count" id="topic-count" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="topics" id="topic-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 INTERACTIONS ============ -->
+<section class="section" id="interactions" aria-labelledby="int-h">
+  <div class="wrap">
+    <p class="kicker">05 · Social interactions</p>
+    <h2 id="int-h" class="reveal">Quieter, but kinder.</h2>
+    <p class="lede reveal">Welch two-sample t-tests on user-level measures show that Dark Web users talk less socially and reciprocate less. Yet the replies they receive are <strong>more positive</strong> and slightly <strong>less negative</strong> than on Reddit.</p>
+
+    <div class="legend mt-m">
+      <span><i class="key-rect k-sr"></i>Silk Road forum · Dark Web</span>
+      <span><i class="key-rect k-rd"></i>r/SilkRoad · Surface Web</span>
+    </div>
+    <div class="grid-2 mt-m" id="metrics"></div>
+    <p class="caption">Group means of user-level measures (Table 4 of the paper). Percentages are relative to r/SilkRoad, computed from the rounded means shown.</p>
+
+    <div class="voices mt-l">
+      <div class="card voice reveal">
+        <h3><span class="swatch sw-sr"></span>On the Silk Road forum</h3>
+        <p class="card-sub">Detailed endorsements; criticism softened with hedges.</p>
+        <blockquote>“Great service, package arrived exactly as promised. Stealth was perfect and communication was fast — highly recommended.”</blockquote>
+        <blockquote>“Package took longer than expected this time, but vendor eventually delivered. Hope shipping improves in the future.”</blockquote>
+        <p class="gloss">Members relied on layered, transactional reassurance to build confidence in vendors, a cooperative culture centered on trust.</p>
+      </div>
+      <div class="card voice reveal">
+        <h3><span class="swatch sw-rd"></span>On r/SilkRoad</h3>
+        <p class="card-sub">Blunt criticism and back-and-forth debate.</p>
+        <blockquote>“This is the dumbest idea I’ve seen all week. Stop spreading nonsense.”</blockquote>
+        <blockquote>“That’s a fair point, though stricter rules would just push people elsewhere. What about education instead?”</blockquote>
+        <p class="gloss">Longer dialogic exchanges match Reddit’s higher reciprocity and social-word use, along with more room for open confrontation.</p>
+      </div>
+    </div>
+    <p class="caption">Illustrative excerpts quoted in the paper’s qualitative inspection of sample posts.</p>
+  </div>
+</section>
+
+<!-- ============ 06 SURVIVAL ============ -->
+<section class="section" id="survival" aria-labelledby="surv-h">
+  <div class="wrap">
+    <p class="kicker">06 · User sustainability</p>
+    <h2 id="surv-h" class="reveal">Who stays? Not the sociable ones, on the Dark Web.</h2>
+    <p class="lede reveal">Users leave the Dark Web forum much faster. Controlling for behavior, being on the Silk Road forum is associated with a <strong>1.79× higher hazard of exit</strong> (B = 0.580, p &lt; .001). The same behaviors also predict <strong>opposite outcomes</strong> on the two platforms.</p>
+
+    <div class="card mt-l reveal">
+      <div class="chart-head">
+        <div>
+          <h3>Share of users still active, by days since first post</h3>
+          <p class="card-sub">Kaplan–Meier survival curves with 95% confidence bands.</p>
+          <div class="legend">
+            <span><i class="key-line k-sr"></i>Silk Road forum · Dark Web</span>
+            <span><i class="key-line k-rd"></i>r/SilkRoad · Surface Web</span>
+          </div>
+        </div>
+      </div>
+      <div class="km-layout">
+        <div class="chart-host" id="km"></div>
+        <div class="tiles">
+          <div class="tile"><p class="tl">Median active lifetime</p><div class="tv2"><div class="row"><b data-km="median-sr">18</b><span class="swatch sw-sr"></span>days · Silk Road forum</div><div class="row"><b data-km="median-rd">156</b><span class="swatch sw-rd"></span>days · r/SilkRoad</div></div></div>
+          <div class="tile"><p class="tl">Still active after one year</p><div class="tv2"><div class="row"><b data-km="y1-sr">19%</b><span class="swatch sw-sr"></span>Silk Road forum</div><div class="row"><b data-km="y1-rd">38%</b><span class="swatch sw-rd"></span>r/SilkRoad</div></div></div>
+          <div class="tile"><p class="tl">Exit hazard, Dark vs Surface Web</p><p class="big">1.79×</p><p class="tl" style="margin:6px 0 0">e<sup>0.580</sup>, Cox model 1</p></div>
+        </div>
+      </div>
+      <p class="caption">Computed from the archived forum posts (39,386 and 16,622 users with timestamps). Lifetime = days from first to last post; exit = no post in the 180 days before 31 Oct 2013.</p>
+      <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-km"></div></details>
+    </div>
+
+    <div class="card mt-m reveal">
+      <div class="chart-head">
+        <div>
+          <h3>The same behavior, opposite outcomes</h3>
+          <p class="card-sub">Effect on the hazard of exit (Cox coefficient B, model 6). Dark Web effect = Surface Web coefficient + interaction.</p>
+          <div class="legend">
+            <span><i class="key-rect k-rd"></i>r/SilkRoad · Surface Web</span>
+            <span><i class="key-rect k-sr"></i>Silk Road forum · Dark Web</span>
+          </div>
+        </div>
+      </div>
+      <div class="chart-host" id="flip"></div>
+      <div class="flip-axis-cap" aria-hidden="true"><span>← linked to staying longer</span><span>linked to leaving sooner →</span></div>
+      <p class="caption">Stars on Surface Web bars give the significance of the Surface Web coefficient; the Dark Web difference (interaction) is significant at p &lt; .001 for social words, reciprocity and negative feedback, and not significant for positive feedback (shown faded). * p &lt; .05, ** p &lt; .01, *** p &lt; .001. N = 34,686 users.</p>
+      <details class="tv"><summary>Show data table</summary><div class="tv-scroll" id="tv-flip"></div></details>
+      <details class="tv"><summary>Show full regression table (models 1–6)</summary>
+        <div class="tv-scroll" style="max-height:none">
+          <table class="reg">
+            <thead><tr><th>Exit behavior</th><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th></tr></thead>
+            <tbody>
+              <tr><td>Social words</td><td>0.783***<small>(0.201)</small></td><td>−1.649***<small>(0.429)</small></td><td>0.854***<small>(0.193)</small></td><td>0.770***<small>(0.202)</small></td><td>0.796***<small>(0.201)</small></td><td>−1.410**<small>(0.435)</small></td></tr>
+              <tr><td>Reciprocity</td><td>1.196***<small>(0.029)</small></td><td>1.200***<small>(0.029)</small></td><td>−0.029<small>(0.050)</small></td><td>1.199***<small>(0.029)</small></td><td>1.209***<small>(0.029)</small></td><td>−0.012<small>(0.050)</small></td></tr>
+              <tr><td>Positive feedback</td><td>−0.082<small>(0.275)</small></td><td>−0.145<small>(0.275)</small></td><td>0.455<small>(0.252)</small></td><td>−0.463<small>(0.421)</small></td><td>−0.058<small>(0.274)</small></td><td>−0.061<small>(0.382)</small></td></tr>
+              <tr><td>Negative feedback</td><td>0.440<small>(0.481)</small></td><td>0.502<small>(0.480)</small></td><td>1.703***<small>(0.459)</small></td><td>0.453<small>(0.481)</small></td><td>−2.391**<small>(0.819)</small></td><td>−1.681*<small>(0.829)</small></td></tr>
+              <tr><td>Expansiveness (control)</td><td>−1.688***<small>(0.033)</small></td><td>−1.686***<small>(0.033)</small></td><td>−1.467***<small>(0.032)</small></td><td>−1.688***<small>(0.033)</small></td><td>−1.688***<small>(0.033)</small></td><td>−1.464***<small>(0.032)</small></td></tr>
+              <tr><td>Dark Web</td><td>0.580***<small>(0.020)</small></td><td>0.404***<small>(0.033)</small></td><td>−0.146***<small>(0.028)</small></td><td>0.562***<small>(0.024)</small></td><td>0.521***<small>(0.023)</small></td><td>−0.405***<small>(0.043)</small></td></tr>
+              <tr><td>Social words × Dark Web</td><td></td><td>3.133***<small>(0.478)</small></td><td></td><td></td><td></td><td>2.844***<small>(0.480)</small></td></tr>
+              <tr><td>Reciprocity × Dark Web</td><td></td><td></td><td>1.893***<small>(0.061)</small></td><td></td><td></td><td>1.898***<small>(0.061)</small></td></tr>
+              <tr><td>Positive feedback × Dark Web</td><td></td><td></td><td></td><td>0.735<small>(0.571)</small></td><td></td><td>0.992<small>(0.528)</small></td></tr>
+              <tr><td>Negative feedback × Dark Web</td><td></td><td></td><td></td><td></td><td>5.043***<small>(1.026)</small></td><td>5.776***<small>(0.998)</small></td></tr>
+              <tr class="sep"><td>Observations</td><td>34,686</td><td>34,686</td><td>34,686</td><td>34,686</td><td>34,686</td><td>34,686</td></tr>
+              <tr><td>R²</td><td>0.245</td><td>0.246</td><td>0.266</td><td>0.245</td><td>0.245</td><td>0.268</td></tr>
+              <tr><td>Log likelihood</td><td>−170,497.9</td><td>−170,476.0</td><td>−169,999.3</td><td>−170,497.1</td><td>−170,485.3</td><td>−169,961.4</td></tr>
+              <tr><td>Wald test</td><td>6,112.5***<small>(df = 6)</small></td><td>6,181.7***<small>(df = 7)</small></td><td>8,232.7***<small>(df = 7)</small></td><td>6,114.4***<small>(df = 7)</small></td><td>6,136.9***<small>(df = 7)</small></td><td>8,350.6***<small>(df = 10)</small></td></tr>
+              <tr><td>LR test</td><td>9,732.3***<small>(df = 6)</small></td><td>9,776.2***<small>(df = 7)</small></td><td>10,729.5***<small>(df = 7)</small></td><td>9,734.0***<small>(df = 7)</small></td><td>9,757.6***<small>(df = 7)</small></td><td>10,805.4***<small>(df = 10)</small></td></tr>
+              <tr><td>Score (log-rank) test</td><td>5,360.9***<small>(df = 6)</small></td><td>5,417.4***<small>(df = 7)</small></td><td>9,909.8***<small>(df = 7)</small></td><td>5,361.1***<small>(df = 7)</small></td><td>5,375.8***<small>(df = 7)</small></td><td>10,031.9***<small>(df = 10)</small></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 IMPLICATIONS ============ -->
+<section class="section" id="implications" aria-labelledby="impl-h">
+  <div class="wrap">
+    <p class="kicker">07 · Why it matters</p>
+    <h2 id="impl-h" class="reveal">Communities of purpose, not of people.</h2>
+    <p class="lede reveal">The comparison shows how people adapt their social behavior when privacy is strong and the stakes are high.</p>
+
+    <div class="grid-4 mt-l">
+      <article class="card impl reveal">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#efeef5" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+        <h3>Purpose over people</h3>
+        <p>Dark Web users climb a steep learning curve to arrive with a clear task, such as a trade or a technical question. When it is done they leave, sometimes to return under a new alias.</p>
+      </article>
+      <article class="card impl reveal">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#efeef5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+        <h3>Restrained benevolence</h3>
+        <p>Exchanges end with thanks and detailed endorsements: a prosocial tone without lasting ties. Closeness risks self-disclosure, so goodwill stays at arm’s length.</p>
+      </article>
+      <article class="card impl reveal">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#efeef5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div>
+        <h3>Reputation as a brand</h3>
+        <p>Reputation works less as a marker of shared identity than as a personal brand: a signal of credibility that brings visibility and trades. Feedback stands in for social bonds.</p>
+      </article>
+      <article class="card impl reveal">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#efeef5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 2-8 8 1-6-3-2z"/></svg></div>
+        <h3>Fragile trust</h3>
+        <p>With few social cues to repair trust after a conflict, hostility quickly disconnects people from an anonymous community. On Reddit, quarrelling can even keep people around.</p>
+      </article>
+    </div>
+
+    <div class="card mt-m reveal">
+      <div class="wide-note">
+        <div>
+          <h3>A preview of a privacy-first web?</h3>
+          <p>As encryption and privacy regulation (such as the EU’s GDPR) spread, more of online life may run under stronger anonymity. The SIDE model predicts a more benevolent atmosphere, while other accounts predict hostility. The twin forums suggest both are partly right: anonymity can make interactions kinder but more transactional, with deeper social engagement retreating to trust-dependent venues.</p>
+        </div>
+        <div>
+          <h3>For platform design</h3>
+          <p>Sustaining participation in anonymous spaces depends less on belonging and more on managing risk, reputation and feedback. The levers that build community on the Surface Web (more interaction, more reciprocity) may work differently, or even backfire, where anonymity is the point.</p>
+        </div>
+      </div>
+      <details class="limits">
+        <summary>Limitations and future work</summary>
+        <ul>
+          <li>LIWC dictionary counts reduce feedback to positive and negative word shares, which can miss sarcasm, negation and topic-specific connotations. Transformer-based or hybrid coding could add depth.</li>
+          <li>All comments in a thread are treated as replies to the thread starter, which simplifies Reddit’s branching discussions.</li>
+          <li>Digital traces carry no demographic or perceptual data. Users’ <em>perceived</em> anonymity, as distinct from technical anonymity, could not be measured.</li>
+          <li>The forums also differ in scale, governance, moderation and interface (for example, Reddit’s votes), each of which may shape behavior alongside anonymity.</li>
+          <li>The design is observational. Experimental, quasi-experimental or mixed-method work is needed to pin down causal mechanisms.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 CITE ============ -->
+<section class="section" id="cite" aria-labelledby="cite-h">
+  <div class="wrap">
+    <p class="kicker">08 · Cite &amp; share</p>
+    <h2 id="cite-h" class="reveal">Use this work.</h2>
+    <p class="lede reveal">If this study helps your research, please cite it and share it with others who may find it useful.</p>
+
+    <div class="grid-2 mt-l">
+      <div class="reveal">
+        <div class="bib-wrap">
+<pre class="bib" id="bibtex"><b>@article</b>{chen2026twinforums,
+  title   = {Tales of twin forums on the dark
+             and surface web: social interactions
+             and user sustainability in
+             anonymous online communities},
+  author  = {Chen, Zhicong and Liu, Xiao Fan},
+  journal = {EPJ Data Science},
+  volume  = {15},
+  number  = {1},
+  pages   = {8},
+  year    = {2026},
+  doi     = {10.1140/epjds/s13688-025-00614-1}
+}</pre>
+          <button class="copy" type="button" data-copy="bibtex">Copy</button>
+        </div>
+        <div class="share" aria-label="Share">
+          <a class="btn primary" href="#" data-repo-star hidden>★ Star on GitHub</a>
+          <a data-share="x" href="#" rel="noopener" target="_blank">Share on X</a>
+          <a data-share="linkedin" href="#" rel="noopener" target="_blank">LinkedIn</a>
+          <a data-share="bluesky" href="#" rel="noopener" target="_blank">Bluesky</a>
+          <button type="button" data-copy-link>Copy link</button>
+        </div>
+      </div>
+      <div class="card reveal">
+        <h3>Related work by the authors</h3>
+        <ul class="refs">
+          <li>Chen, Z., Meng, X., &amp; Wang, C.-J. (2023). <a href="https://doi.org/10.1057/s41599-023-02424-0" rel="noopener">The dark web privacy dilemma: Linguistic diversity, talkativeness, and user engagement on the cryptomarket forums</a>. <em>Humanities and Social Sciences Communications</em>, 10(1).</li>
+          <li>Chen, Z., Jardine, E., Liu, X. F., &amp; Zhu, J. J. H. (2024). <a href="https://doi.org/10.1177/14614448211072201" rel="noopener">Seeking anonymity on the Internet: The knowledge accumulation process and global usage of the Tor network</a>. <em>New Media &amp; Society</em>, 26(2).</li>
+          <li>Chen, Z., Yu, W., Sun, Y., Wang, C.-J., &amp; Liu, X. F. (2025). <a href="https://doi.org/10.1177/20570473251323752" rel="noopener">The dark side of the Internet: Fueling misinformation in the COVID-19 pandemic and the 2020 US Presidential Election</a>. <em>Communication and the Public</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h4>Authors</h4>
+      <p><a href="https://orcid.org/0000-0003-0334-9454" rel="noopener">Zhicong Chen</a>, Department of Communications and New Media, National University of Singapore</p>
+      <p><a href="https://orcid.org/0000-0001-8342-4623" rel="noopener">Xiao Fan Liu</a> (corresponding author), Department of Media and Communication, City University of Hong Kong</p>
+    </div>
+    <div>
+      <h4>Funding</h4>
+      <p>Supported by the Social Science Fund (Young Scholar Scheme) of Jiangsu Province, China (Grant No. 23TQC002).</p>
+    </div>
+    <div>
+      <h4>Research ethics</h4>
+      <p>All analyses use publicly archived forum data at the aggregate level. This page shows no usernames and links to no marketplace.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---- Configuration: fill these in to override auto-detection ---- */
+const CONFIG = {
+  repoUrl: '',   // e.g. 'https://github.com/<user>/tales-of-the-twin-forums' (auto-detected on GitHub Pages)
+  paperUrl: 'https://link.springer.com/article/10.1140/epjds/s13688-025-00614-1'   // published article (EPJ Data Science)
+};
+
+/* ---- Monthly activity and Kaplan–Meier curves, computed from the archived forum posts ---- */
+const DATA = {"sr":{"months":["2011-06","2011-07","2011-08","2011-09","2011-10","2011-11","2011-12","2012-01","2012-02","2012-03","2012-04","2012-05","2012-06","2012-07","2012-08","2012-09","2012-10","2012-11","2012-12","2013-01","2013-02","2013-03","2013-04","2013-05","2013-06","2013-07","2013-08","2013-09","2013-10","2013-11"],"posts_by_month":[2903,6846,7542,7007,6378,9106,11473,15908,21503,23827,27580,30973,29366,33302,33901,28073,30180,31934,31205,41516,44046,45202,56768,60472,58746,55551,60330,42333,16403,1735],"users_by_month":[511,798,928,948,1057,1227,1520,1857,2428,2682,3093,3142,3246,3671,3918,3682,3940,4378,4072,3932,3472,3926,4741,4827,4327,4558,5026,4164,2519,451],"median_survival_days":18,"S_365":0.1879,"km":[[0,1.0,1.0,1.0],[1,0.6494,0.6447,0.6541],[2,0.6189,0.614,0.6237],[3,0.5997,0.5947,0.6046],[4,0.5855,0.5805,0.5905],[5,0.5749,0.5698,0.5799],[6,0.5647,0.5596,0.5697],[7,0.5558,0.5506,0.5609],[8,0.5478,0.5426,0.5529],[9,0.5399,0.5347,0.5451],[10,0.5337,0.5285,0.5389],[11,0.5289,0.5236,0.5341],[12,0.5239,0.5187,0.5291],[13,0.5188,0.5136,0.5241],[14,0.5136,0.5084,0.5189],[15,0.5091,0.5039,0.5144],[16,0.5046,0.4993,0.5099],[17,0.5007,0.4954,0.506],[18,0.4964,0.4911,0.5017],[19,0.4928,0.4875,0.4981],[20,0.4889,0.4836,0.4942],[21,0.4854,0.48,0.4907],[22,0.4824,0.4771,0.4877],[23,0.479,0.4736,0.4843],[24,0.4763,0.471,0.4817],[25,0.4733,0.4679,0.4786],[26,0.4711,0.4657,0.4764],[27,0.4684,0.4631,0.4738],[28,0.465,0.4596,0.4703],[29,0.4619,0.4565,0.4672],[30,0.4591,0.4537,0.4644],[31,0.4568,0.4514,0.4621],[32,0.4537,0.4483,0.459],[33,0.4513,0.4459,0.4566],[34,0.4495,0.4441,0.4549],[35,0.4474,0.442,0.4528],[36,0.4448,0.4394,0.4502],[37,0.4424,0.437,0.4478],[38,0.4404,0.4349,0.4457],[39,0.4382,0.4328,0.4436],[40,0.4364,0.431,0.4418],[41,0.434,0.4286,0.4394],[42,0.432,0.4266,0.4374],[43,0.4297,0.4243,0.4351],[44,0.4276,0.4222,0.4331],[45,0.4257,0.4203,0.4312],[46,0.4237,0.4183,0.4291],[47,0.4218,0.4163,0.4272],[48,0.4202,0.4148,0.4256],[49,0.4181,0.4127,0.4236],[50,0.4163,0.4109,0.4217],[51,0.4146,0.4091,0.42],[52,0.4128,0.4073,0.4182],[53,0.4113,0.4058,0.4167],[54,0.4096,0.4042,0.415],[55,0.4077,0.4022,0.4131],[56,0.4061,0.4007,0.4116],[57,0.4046,0.3991,0.41],[58,0.4025,0.3971,0.4079],[59,0.4006,0.3951,0.406],[60,0.3992,0.3937,0.4046],[65,0.3919,0.3865,0.3974],[70,0.3858,0.3804,0.3913],[75,0.3792,0.3737,0.3846],[80,0.372,0.3666,0.3775],[85,0.3651,0.3596,0.3705],[90,0.3593,0.3539,0.3648],[95,0.3529,0.3475,0.3584],[100,0.3482,0.3427,0.3536],[105,0.3434,0.3379,0.3489],[110,0.3383,0.3328,0.3437],[115,0.3334,0.328,0.3389],[120,0.3295,0.324,0.335],[125,0.3244,0.319,0.3299],[130,0.3201,0.3146,0.3256],[135,0.3156,0.3102,0.3211],[140,0.311,0.3055,0.3164],[145,0.3068,0.3014,0.3123],[150,0.3026,0.2972,0.3081],[155,0.2988,0.2933,0.3042],[160,0.2954,0.29,0.3009],[165,0.2914,0.2859,0.2968],[170,0.2873,0.2819,0.2928],[175,0.2831,0.2777,0.2886],[180,0.2795,0.2741,0.285],[185,0.2761,0.2707,0.2816],[190,0.2718,0.2664,0.2773],[195,0.2677,0.2622,0.2731],[200,0.2641,0.2586,0.2695],[205,0.2617,0.2562,0.2671],[210,0.2585,0.2531,0.2639],[215,0.255,0.2496,0.2605],[220,0.2521,0.2467,0.2575],[225,0.249,0.2436,0.2545],[230,0.2458,0.2404,0.2513],[235,0.2423,0.2369,0.2477],[240,0.2397,0.2343,0.2452],[245,0.2367,0.2313,0.2421],[250,0.2339,0.2285,0.2394],[255,0.2309,0.2255,0.2363],[260,0.2285,0.2231,0.234],[265,0.226,0.2206,0.2314],[270,0.2238,0.2184,0.2293],[275,0.2209,0.2155,0.2263],[280,0.2191,0.2137,0.2245],[285,0.2168,0.2115,0.2223],[290,0.2148,0.2094,0.2203],[295,0.2122,0.2068,0.2176],[300,0.2102,0.2048,0.2156],[305,0.2087,0.2033,0.2141],[310,0.2065,0.2012,0.212],[315,0.2044,0.199,0.2099],[320,0.2029,0.1975,0.2084],[325,0.2003,0.1949,0.2057],[330,0.1983,0.1929,0.2038],[335,0.1969,0.1915,0.2024],[340,0.1952,0.1898,0.2006],[345,0.1934,0.188,0.1989],[350,0.1918,0.1864,0.1973],[355,0.1905,0.1851,0.1959],[360,0.1898,0.1844,0.1952],[365,0.1879,0.1825,0.1934],[370,0.1865,0.1811,0.192],[375,0.1848,0.1794,0.1903],[380,0.1828,0.1774,0.1883],[385,0.1807,0.1753,0.1862],[390,0.1783,0.1729,0.1838],[395,0.1764,0.171,0.1819],[400,0.1744,0.169,0.1799],[405,0.1728,0.1673,0.1783],[410,0.1716,0.1661,0.1771],[415,0.1699,0.1644,0.1754],[420,0.1681,0.1627,0.1737],[425,0.1663,0.1609,0.1719],[430,0.1651,0.1596,0.1707],[435,0.1633,0.1578,0.1689],[440,0.1618,0.1563,0.1674],[445,0.1602,0.1547,0.1658],[450,0.1588,0.1533,0.1645],[455,0.1583,0.1528,0.1639],[460,0.1577,0.1521,0.1633],[465,0.1573,0.1517,0.1629],[470,0.1563,0.1508,0.162],[475,0.1555,0.1499,0.1612],[480,0.1544,0.1488,0.16],[485,0.1534,0.1478,0.159],[490,0.1523,0.1467,0.158],[495,0.1505,0.1448,0.1562],[500,0.1492,0.1435,0.1549],[505,0.1482,0.1425,0.154],[510,0.1467,0.141,0.1525],[515,0.1457,0.14,0.1515],[520,0.1439,0.1381,0.1497],[525,0.1428,0.137,0.1486],[530,0.1416,0.1358,0.1475],[535,0.1406,0.1348,0.1466],[540,0.1394,0.1336,0.1454],[545,0.1388,0.1329,0.1447],[550,0.1383,0.1325,0.1443],[555,0.1372,0.1313,0.1433],[560,0.1368,0.1309,0.1428],[565,0.1363,0.1304,0.1423],[570,0.1358,0.1299,0.1419],[575,0.1355,0.1296,0.1416],[580,0.1353,0.1293,0.1414],[585,0.1347,0.1287,0.1408],[590,0.1341,0.1281,0.1403],[595,0.1338,0.1278,0.14],[600,0.1326,0.1265,0.1388],[605,0.1306,0.1244,0.1369],[610,0.1303,0.1241,0.1366],[615,0.1296,0.1233,0.136],[620,0.1288,0.1225,0.1353],[625,0.1288,0.1225,0.1353],[630,0.1288,0.1225,0.1353],[635,0.128,0.1217,0.1345],[640,0.1268,0.1204,0.1334],[645,0.1255,0.119,0.1322],[650,0.1255,0.119,0.1322],[655,0.125,0.1185,0.1318],[660,0.1246,0.118,0.1313],[665,0.124,0.1174,0.1309],[670,0.1235,0.1168,0.1304],[675,0.1235,0.1168,0.1304],[680,0.1229,0.1162,0.1299],[685,0.1229,0.1162,0.1299],[690,0.1229,0.1162,0.1299],[695,0.1229,0.1162,0.1299],[700,0.1229,0.1162,0.1299],[705,0.1229,0.1162,0.1299],[710,0.1229,0.1162,0.1299],[715,0.1229,0.1162,0.1299],[720,0.1229,0.1162,0.1299],[725,0.1229,0.1162,0.1299],[730,0.1229,0.1162,0.1299],[735,0.1229,0.1162,0.1299],[740,0.1229,0.1162,0.1299],[745,0.1229,0.1162,0.1299],[750,0.1229,0.1162,0.1299],[755,0.1229,0.1162,0.1299],[760,0.1229,0.1162,0.1299],[765,0.1229,0.1162,0.1299],[770,0.1229,0.1162,0.1299],[775,0.1229,0.1162,0.1299],[780,0.1229,0.1162,0.1299],[785,0.1229,0.1162,0.1299],[790,0.1229,0.1162,0.1299],[795,0.1229,0.1162,0.1299],[800,0.1229,0.1162,0.1299],[805,0.1229,0.1162,0.1299],[810,0.1229,0.1162,0.1299],[815,0.1229,0.1162,0.1299],[820,0.1229,0.1162,0.1299],[825,0.1229,0.1162,0.1299],[830,0.1229,0.1162,0.1299],[835,0.1229,0.1162,0.1299],[840,0.1229,0.1162,0.1299],[845,0.1229,0.1162,0.1299],[850,0.1229,0.1162,0.1299],[855,0.1229,0.1162,0.1299],[860,0.1229,0.1162,0.1299],[865,0.1229,0.1162,0.1299],[870,0.1229,0.1162,0.1299],[875,0.1229,0.1162,0.1299],[880,0.1229,0.1162,0.1299],[883,0.1229,0.1162,0.1299]]},"rd":{"months":["2011-05","2011-06","2011-08","2011-09","2011-10","2011-11","2011-12","2012-01","2012-02","2012-03","2012-04","2012-05","2012-06","2012-07","2012-08","2012-09","2012-10","2012-11","2012-12","2013-01","2013-02","2013-03","2013-04","2013-05","2013-06","2013-07","2013-08","2013-09","2013-10"],"posts_by_month":[2,48,1,25,28,32,84,189,374,472,1190,924,875,1470,2331,2061,2699,4480,3833,12109,8670,13142,16302,20910,15661,16591,15026,17964,25813],"users_by_month":[1,22,0,12,16,14,36,66,87,112,222,224,245,368,550,532,589,804,760,1016,1268,1893,2280,2694,2072,2119,2087,2255,4369],"median_survival_days":156,"S_365":0.3771,"km":[[0,1.0,1.0,1.0],[1,0.7519,0.7453,0.7584],[2,0.7306,0.7234,0.7376],[3,0.7202,0.7128,0.7275],[4,0.7128,0.7052,0.7203],[5,0.7055,0.6978,0.7132],[6,0.6999,0.692,0.7076],[7,0.6946,0.6865,0.7024],[8,0.6901,0.682,0.6981],[9,0.6864,0.6782,0.6944],[10,0.6817,0.6733,0.6898],[11,0.6775,0.6691,0.6857],[12,0.6754,0.6669,0.6837],[13,0.6717,0.6632,0.6801],[14,0.6691,0.6605,0.6776],[15,0.6657,0.657,0.6742],[16,0.6632,0.6545,0.6718],[17,0.6599,0.6511,0.6685],[18,0.657,0.6482,0.6657],[19,0.6553,0.6464,0.664],[20,0.6515,0.6425,0.6603],[21,0.6492,0.6402,0.6581],[22,0.6467,0.6377,0.6557],[23,0.6439,0.6347,0.6529],[24,0.642,0.6329,0.6511],[25,0.64,0.6308,0.6491],[26,0.6378,0.6285,0.6469],[27,0.636,0.6267,0.6452],[28,0.6331,0.6237,0.6423],[29,0.6317,0.6222,0.6409],[30,0.629,0.6195,0.6383],[31,0.6272,0.6177,0.6365],[32,0.6254,0.6159,0.6348],[33,0.625,0.6155,0.6344],[34,0.6229,0.6133,0.6323],[35,0.6199,0.6103,0.6294],[36,0.6181,0.6084,0.6276],[37,0.6166,0.6068,0.6261],[38,0.6149,0.6051,0.6245],[39,0.6119,0.602,0.6215],[40,0.61,0.6001,0.6197],[41,0.609,0.5991,0.6187],[42,0.6067,0.5968,0.6165],[43,0.605,0.595,0.6148],[44,0.6038,0.5938,0.6137],[45,0.6019,0.5918,0.6117],[46,0.6009,0.5908,0.6108],[47,0.5989,0.5888,0.6089],[48,0.5975,0.5874,0.6075],[49,0.5961,0.5859,0.6061],[50,0.5947,0.5845,0.6047],[51,0.5943,0.5841,0.6043],[52,0.5939,0.5837,0.6039],[53,0.5929,0.5826,0.6029],[54,0.5908,0.5805,0.6009],[55,0.5885,0.5782,0.5987],[56,0.5867,0.5763,0.5969],[57,0.5856,0.5752,0.5959],[58,0.5842,0.5737,0.5944],[59,0.582,0.5716,0.5924],[60,0.581,0.5705,0.5913],[65,0.576,0.5654,0.5864],[70,0.5713,0.5606,0.5819],[75,0.5661,0.5553,0.5768],[80,0.5607,0.5498,0.5715],[85,0.5562,0.5452,0.5671],[90,0.5528,0.5417,0.5637],[95,0.5478,0.5365,0.5588],[100,0.5437,0.5323,0.5548],[105,0.5376,0.5261,0.5489],[110,0.5335,0.5219,0.5449],[115,0.5279,0.5162,0.5395],[120,0.5248,0.513,0.5364],[125,0.5204,0.5085,0.5321],[130,0.5156,0.5035,0.5274],[135,0.5128,0.5007,0.5247],[140,0.5083,0.4961,0.5204],[145,0.5057,0.4934,0.5178],[150,0.5033,0.491,0.5155],[155,0.5009,0.4885,0.5132],[160,0.4977,0.4852,0.5101],[165,0.4936,0.481,0.5061],[170,0.4925,0.4798,0.505],[175,0.4881,0.4752,0.5008],[180,0.486,0.4731,0.4988],[185,0.4838,0.4708,0.4967],[190,0.4807,0.4676,0.4937],[195,0.4774,0.4642,0.4905],[200,0.4722,0.4587,0.4855],[205,0.4692,0.4556,0.4827],[210,0.463,0.4492,0.4768],[215,0.4604,0.4464,0.4742],[220,0.4577,0.4436,0.4717],[225,0.4554,0.4413,0.4695],[230,0.4509,0.4365,0.4651],[235,0.4479,0.4334,0.4623],[240,0.4455,0.4309,0.4601],[245,0.4443,0.4296,0.4589],[250,0.4418,0.4269,0.4565],[255,0.4352,0.4201,0.4503],[260,0.4332,0.4179,0.4483],[265,0.4318,0.4164,0.447],[270,0.426,0.4104,0.4415],[275,0.423,0.4072,0.4387],[280,0.4207,0.4047,0.4365],[285,0.4199,0.4039,0.4357],[290,0.4166,0.4004,0.4327],[295,0.4141,0.3977,0.4303],[300,0.4123,0.3959,0.4287],[305,0.4123,0.3959,0.4287],[310,0.4077,0.3909,0.4243],[315,0.4067,0.3899,0.4234],[320,0.4028,0.3857,0.4198],[325,0.4007,0.3835,0.4179],[330,0.3976,0.3801,0.415],[335,0.3932,0.3754,0.4109],[340,0.3897,0.3716,0.4077],[345,0.3837,0.3652,0.4022],[350,0.3825,0.3639,0.4011],[355,0.3799,0.3611,0.3987],[360,0.3785,0.3596,0.3975],[365,0.3771,0.3581,0.3962],[370,0.3757,0.3565,0.3949],[375,0.3757,0.3565,0.3949],[380,0.3741,0.3547,0.3934],[385,0.3741,0.3547,0.3934],[390,0.3741,0.3547,0.3934],[395,0.3741,0.3547,0.3934],[400,0.3722,0.3526,0.3918],[405,0.3666,0.3462,0.3869],[410,0.3646,0.344,0.3852],[415,0.3646,0.344,0.3852],[420,0.3646,0.344,0.3852],[425,0.3646,0.344,0.3852],[430,0.3622,0.3413,0.3832],[435,0.3622,0.3413,0.3832],[440,0.3598,0.3385,0.3812],[445,0.3573,0.3355,0.3791],[450,0.3573,0.3355,0.3791],[455,0.3573,0.3355,0.3791],[460,0.3573,0.3355,0.3791],[465,0.3573,0.3355,0.3791],[470,0.3573,0.3355,0.3791],[475,0.3573,0.3355,0.3791],[480,0.3538,0.3313,0.3764],[485,0.3538,0.3313,0.3764],[490,0.3538,0.3313,0.3764],[495,0.3538,0.3313,0.3764],[500,0.3538,0.3313,0.3764],[505,0.3538,0.3313,0.3764],[510,0.3494,0.3255,0.3733],[515,0.3442,0.3186,0.3699],[520,0.3442,0.3186,0.3699],[525,0.3384,0.3109,0.3661],[530,0.3384,0.3109,0.3661],[535,0.3384,0.3109,0.3661],[540,0.3384,0.3109,0.3661],[545,0.3384,0.3109,0.3661],[550,0.3384,0.3109,0.3661],[555,0.3384,0.3109,0.3661],[560,0.3384,0.3109,0.3661],[565,0.3384,0.3109,0.3661],[570,0.3384,0.3109,0.3661],[575,0.3384,0.3109,0.3661],[580,0.3384,0.3109,0.3661],[585,0.3384,0.3109,0.3661],[590,0.3384,0.3109,0.3661],[595,0.3384,0.3109,0.3661],[600,0.3384,0.3109,0.3661],[605,0.3223,0.2822,0.363],[610,0.3223,0.2822,0.363],[615,0.3223,0.2822,0.363],[620,0.3223,0.2822,0.363],[625,0.3223,0.2822,0.363],[630,0.3223,0.2822,0.363],[635,0.3223,0.2822,0.363],[640,0.3223,0.2822,0.363],[645,0.3223,0.2822,0.363],[650,0.3223,0.2822,0.363],[655,0.3223,0.2822,0.363],[660,0.3223,0.2822,0.363],[665,0.3223,0.2822,0.363],[670,0.3223,0.2822,0.363],[675,0.3223,0.2822,0.363],[680,0.3223,0.2822,0.363],[685,0.3223,0.2822,0.363],[690,0.3223,0.2822,0.363],[695,0.3223,0.2822,0.363],[700,0.3223,0.2822,0.363],[705,0.3223,0.2822,0.363],[710,0.3223,0.2822,0.363],[715,0.3223,0.2822,0.363],[720,0.3223,0.2822,0.363],[725,0.3223,0.2822,0.363],[730,0.3223,0.2822,0.363],[735,0.3223,0.2822,0.363],[740,0.3223,0.2822,0.363],[745,0.3223,0.2822,0.363],[750,0.3223,0.2822,0.363],[755,0.3223,0.2822,0.363],[760,0.3223,0.2822,0.363],[765,0.3223,0.2822,0.363],[770,0.3223,0.2822,0.363],[775,0.3223,0.2822,0.363],[780,0.3223,0.2822,0.363],[785,0.3223,0.2822,0.363],[790,0.3223,0.2822,0.363],[795,0.3223,0.2822,0.363],[800,0.3223,0.2822,0.363],[805,0.3223,0.2822,0.363],[810,0.3223,0.2822,0.363],[815,0.3223,0.2822,0.363],[820,0.3223,0.2822,0.363],[825,0.3223,0.2822,0.363],[830,0.3223,0.2822,0.363],[835,0.3223,0.2822,0.363],[840,0.3223,0.2822,0.363],[845,0.3223,0.2822,0.363],[850,0.3223,0.2822,0.363],[855,0.3223,0.2822,0.363],[860,0.3223,0.2822,0.363],[865,0.3223,0.2822,0.363],[870,0.3223,0.2822,0.363],[875,0.3223,0.2822,0.363],[880,0.3223,0.2822,0.363],[882,0.3223,0.2822,0.363]]}};
+
+const NAMES = { sr: 'Silk Road forum', rd: 'r/SilkRoad' };
+const nf = new Intl.NumberFormat('en-US');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLong = m => MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const monthShort = m => MON[+m.slice(5) - 1] + ' ’' + m.slice(2, 4);
+const minus = s => s.replace('-', '−');
+const signed = (v, d = 2) => { const f = Math.pow(10, d); return (v < 0 ? '−' : '+') + (Math.round(Math.abs(v) * f + 1e-7) / f).toFixed(d); };
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small DOM helpers ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function T(parent, x, y, str, cls, anchor) {
+  const t = S('text', { x, y, class: cls || '', 'text-anchor': anchor || 'start' }, parent);
+  t.textContent = str;
+  return t;
+}
+function H(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById('tip');
+function tipShow(title, rows, x, y) {
+  tip.replaceChildren();
+  tip.appendChild(H('div', 'tip-title', title));
+  for (const r of rows) {
+    const row = H('div', 'tip-row');
+    const key = H('span', 'tip-key ' + (r.key || ''));
+    const v = H('strong', null, r.value);
+    const n = H('span', 'tip-name', r.name);
+    row.append(key, v, n);
+    tip.appendChild(row);
+  }
+  tip.hidden = false;
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + pad, top = y + pad;
+  if (left + w > innerWidth - 8) left = x - w - pad;
+  if (top + h > innerHeight - 8) top = y - h - pad;
+  tip.style.left = Math.max(8, left) + 'px';
+  tip.style.top = Math.max(8, top) + 'px';
+}
+function tipHide() { tip.hidden = true; }
+addEventListener('scroll', tipHide, { passive: true });
+
+/* ---------- table views ---------- */
+function tableView(id, head, rows) {
+  const host = document.getElementById(id);
+  if (!host) return;
+  const table = H('table');
+  const thead = H('thead'), tr = H('tr');
+  head.forEach(c => { const th = H('th', null, c); th.scope = 'col'; tr.appendChild(th); });
+  thead.appendChild(tr);
+  const tbody = H('tbody');
+  rows.forEach(r => {
+    const row = H('tr');
+    r.forEach(c => row.appendChild(H('td', null, c)));
+    tbody.appendChild(row);
+  });
+  table.append(thead, tbody);
+  host.replaceChildren(table);
+}
+
+/* ---------- scales ---------- */
+function niceTicks(max, n) {
+  const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  const step = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * mag;
+  const top = Math.ceil(max / step - 1e-9) * step, out = [];
+  for (let v = 0; v <= top + step / 1e6; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+const axisFmt = top => top >= 10000
+  ? v => (v === 0 ? '0' : nf.format(v / 1000) + 'K')
+  : v => nf.format(v);
+
+function svgPoint(svg, e, W) {
+  const r = svg.getBoundingClientRect();
+  return (e.clientX - r.left) * W / r.width;
+}
+function keyNav(svg, getIdx, setIdx, n, step) {
+  svg.setAttribute('tabindex', '0');
+  svg.addEventListener('keydown', e => {
+    let i = getIdx();
+    if (e.key === 'ArrowRight') i = i < 0 ? 0 : Math.min(n - 1, i + (e.shiftKey ? step * 4 : step));
+    else if (e.key === 'ArrowLeft') i = i < 0 ? n - 1 : Math.max(0, i - (e.shiftKey ? step * 4 : step));
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = n - 1;
+    else return;
+    e.preventDefault();
+    setIdx(i);
+  });
+}
+
+/* ================= Timeline ================= */
+const MONTHS = (() => {
+  const out = []; let y = 2011, m = 5;
+  while (y < 2013 || (y === 2013 && m <= 11)) { out.push(y + '-' + String(m).padStart(2, '0')); if (++m > 12) { m = 1; y++; } }
+  return out;
+})();
+function series(key, field) {
+  const d = DATA[key], map = new Map(d.months.map((m, i) => [m, d[field][i]]));
+  const a = d.months[0], b = d.months[d.months.length - 1];
+  return MONTHS.map(m => (m < a || m > b) ? null : (map.get(m) ?? 0));
+}
+const TL = {
+  posts: { sr: series('sr', 'posts_by_month'), rd: series('rd', 'posts_by_month'), noun: 'posts' },
+  users: { sr: series('sr', 'users_by_month'), rd: series('rd', 'users_by_month'), noun: 'active users' }
+};
+let tlMode = 'posts';
+
+function linePath(vals, X, Y) {
+  let d = '', pen = false;
+  vals.forEach((v, i) => {
+    if (v == null) { pen = false; return; }
+    d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true;
+  });
+  return d;
+}
+function areaPath(vals, X, Y, y0) {
+  let d = '', seg = [];
+  const flush = () => {
+    if (seg.length > 1) {
+      d += 'M' + X(seg[0]).toFixed(1) + ',' + y0;
+      seg.forEach(i => { d += 'L' + X(i).toFixed(1) + ',' + Y(vals[i]).toFixed(1); });
+      d += 'L' + X(seg[seg.length - 1]).toFixed(1) + ',' + y0 + 'Z';
+    }
+    seg = [];
+  };
+  vals.forEach((v, i) => { if (v == null) flush(); else seg.push(i); });
+  flush();
+  return d;
+}
+
+function renderTimeline() {
+  const host = document.getElementById('timeline');
+  const W = Math.max(300, host.clientWidth || 700), narrow = W < 600;
+  const H_ = narrow ? 250 : 320, M = { t: 30, r: narrow ? 14 : 116, b: 34, l: narrow ? 38 : 48 };
+  const iw = W - M.l - M.r, ih = H_ - M.t - M.b;
+  const d = TL[tlMode];
+  const max = Math.max(...d.sr.filter(v => v != null), ...d.rd.filter(v => v != null));
+  const ticks = niceTicks(max, 4), top = ticks[ticks.length - 1], fmt = axisFmt(top);
+  const X = i => M.l + iw * i / (MONTHS.length - 1), Y = v => M.t + ih * (1 - v / top);
+
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H_}`, width: W, height: H_, class: 'chart', role: 'img',
+    'aria-label': `Monthly ${d.noun} on the Silk Road forum and r/SilkRoad, May 2011 to November 2013. Silk Road forum peaks near ${nf.format(Math.max(...d.sr.filter(v => v != null)))} in 2013 and drops sharply in October 2013; r/SilkRoad peaks in October 2013. Exact values are in the data table.` });
+  ticks.forEach(t => {
+    S('line', { x1: M.l, x2: M.l + iw, y1: Y(t), y2: Y(t), class: t === 0 ? 'axis' : 'grid' }, svg);
+    T(svg, M.l - 8, Y(t) + 4, fmt(t), 'tick', 'end');
+  });
+  MONTHS.forEach((m, i) => {
+    const mo = +m.slice(5);
+    if (narrow ? mo === 1 : (mo === 1 || mo === 7)) {
+      S('line', { x1: X(i), x2: X(i), y1: M.t + ih, y2: M.t + ih + 5, class: 'axis' }, svg);
+      T(svg, X(i), M.t + ih + 20, monthShort(m), 'tick', 'middle');
+    }
+  });
+  const ei = MONTHS.indexOf('2013-10');
+  S('line', { x1: X(ei), x2: X(ei), y1: M.t - 8, y2: M.t + ih, class: 'event' }, svg);
+  T(svg, X(ei) - 6, M.t - 14, narrow ? 'Silk Road shut down' : 'FBI shuts down Silk Road (Oct 2013)', 'note', 'end');
+
+  for (const k of ['rd', 'sr']) S('path', { d: areaPath(d[k], X, Y, M.t + ih), class: 'a-' + k }, svg);
+  for (const k of ['rd', 'sr']) S('path', { d: linePath(d[k], X, Y), class: 'line l-' + k }, svg);
+  for (const k of ['sr', 'rd']) {
+    const v = d[k]; let li = v.length - 1; while (v[li] == null) li--;
+    S('circle', { cx: X(li), cy: Y(v[li]), r: 4, class: 'dot d-' + k }, svg);
+    if (!narrow) T(svg, X(li) + 10, Y(v[li]) + 4, NAMES[k], 'endlabel');
+  }
+
+  const cross = S('line', { y1: M.t, y2: M.t + ih, class: 'cross', visibility: 'hidden' }, svg);
+  const dots = { sr: S('circle', { r: 4, class: 'dot d-sr', visibility: 'hidden' }, svg), rd: S('circle', { r: 4, class: 'dot d-rd', visibility: 'hidden' }, svg) };
+  let cur = -1;
+  function show(i, cx, cy) {
+    cur = i;
+    const x = X(i);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    const rows = [];
+    for (const k of ['sr', 'rd']) {
+      const v = d[k][i];
+      if (v == null) { dots[k].setAttribute('visibility', 'hidden'); rows.push({ key: 'k-' + k, value: '—', name: NAMES[k] + ' (outside collection)' }); }
+      else { dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', Y(v)); dots[k].setAttribute('visibility', 'visible'); rows.push({ key: 'k-' + k, value: nf.format(v), name: NAMES[k] }); }
+    }
+    if (cx == null) { const r = svg.getBoundingClientRect(); cx = r.left + x * r.width / W; cy = r.top + M.t * r.height / H_; }
+    tipShow(monthLong(MONTHS[i]) + ' · ' + d.noun, rows, cx, cy);
+  }
+  function hide() { cur = -1; cross.setAttribute('visibility', 'hidden'); dots.sr.setAttribute('visibility', 'hidden'); dots.rd.setAttribute('visibility', 'hidden'); tipHide(); }
+  svg.addEventListener('pointermove', e => {
+    const px = svgPoint(svg, e, W);
+    const i = Math.round((px - M.l) / iw * (MONTHS.length - 1));
+    if (px < M.l - 10 || px > M.l + iw + 10) return hide();
+    show(Math.max(0, Math.min(MONTHS.length - 1, i)), e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('blur', hide);
+  keyNav(svg, () => cur, i => show(i), MONTHS.length, 1);
+  host.replaceChildren(svg);
+}
+function timelineTable() {
+  tableView('tv-timeline', ['Month', 'Silk Road forum posts', 'r/SilkRoad posts', 'Silk Road forum active users', 'r/SilkRoad active users'],
+    MONTHS.map((m, i) => [monthLong(m),
+      TL.posts.sr[i] == null ? '—' : nf.format(TL.posts.sr[i]), TL.posts.rd[i] == null ? '—' : nf.format(TL.posts.rd[i]),
+      TL.users.sr[i] == null ? '—' : nf.format(TL.users.sr[i]), TL.users.rd[i] == null ? '—' : nf.format(TL.users.rd[i])]));
+}
+document.querySelectorAll('[data-tl]').forEach(b => b.addEventListener('click', () => {
+  tlMode = b.dataset.tl;
+  document.querySelectorAll('[data-tl]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderTimeline();
+}));
+
+/* ================= Kaplan–Meier ================= */
+function kmAt(pts, t) { // last point with day <= t
+  let lo = 0, hi = pts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (pts[mid][0] <= t) lo = mid; else hi = mid - 1; }
+  return pts[lo];
+}
+function renderKM() {
+  const host = document.getElementById('km');
+  const W = Math.max(300, host.clientWidth || 700), narrow = W < 600;
+  const H_ = narrow ? 260 : 340, M = { t: 12, r: narrow ? 14 : 120, b: 44, l: 46 };
+  const iw = W - M.l - M.r, ih = H_ - M.t - M.b;
+  const sr = DATA.sr.km, rd = DATA.rd.km;
+  const xMax = Math.max(sr[sr.length - 1][0], rd[rd.length - 1][0]);
+  const X = t => M.l + iw * t / xMax, Y = s => M.t + ih * (1 - s);
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H_}`, width: W, height: H_, class: 'chart', role: 'img',
+    'aria-label': `Kaplan-Meier survival curves. Half of Silk Road forum users have exited by day ${DATA.sr.median_survival_days}, versus day ${DATA.rd.median_survival_days} on r/SilkRoad. After one year, ${pct(DATA.sr.S_365, 0)} versus ${pct(DATA.rd.S_365, 0)} remain active. Exact values are in the data table.` });
+  [0, .25, .5, .75, 1].forEach(s => {
+    S('line', { x1: M.l, x2: M.l + iw, y1: Y(s), y2: Y(s), class: s === 0 ? 'axis' : 'grid' }, svg);
+    T(svg, M.l - 8, Y(s) + 4, Math.round(s * 100) + '%', 'tick', 'end');
+  });
+  const step = narrow ? 300 : 200;
+  for (let t = 0; t <= xMax; t += step) {
+    S('line', { x1: X(t), x2: X(t), y1: M.t + ih, y2: M.t + ih + 5, class: 'axis' }, svg);
+    T(svg, X(t), M.t + ih + 20, nf.format(t), 'tick', 'middle');
+  }
+  T(svg, M.l + iw / 2, H_ - 4, 'Days since first post', 'note', 'middle');
+
+  const stepPath = (pts, idx) => {
+    let d = `M${X(pts[0][0]).toFixed(1)},${Y(pts[0][idx]).toFixed(1)}`;
+    for (let j = 1; j < pts.length; j++) d += `H${X(pts[j][0]).toFixed(1)}V${Y(pts[j][idx]).toFixed(1)}`;
+    return d;
+  };
+  const bandPath = pts => {
+    let d = stepPath(pts, 3);
+    const n = pts.length - 1;
+    d += `L${X(pts[n][0]).toFixed(1)},${Y(pts[n][2]).toFixed(1)}`;
+    for (let j = n; j >= 1; j--) d += `V${Y(pts[j - 1][2]).toFixed(1)}H${X(pts[j - 1][0]).toFixed(1)}`;
+    return d + 'Z';
+  };
+  const P = { sr, rd };
+  for (const k of ['rd', 'sr']) S('path', { d: bandPath(P[k]), class: 'band-' + k }, svg);
+  for (const k of ['rd', 'sr']) S('path', { d: stepPath(P[k], 1), class: 'line l-' + k }, svg);
+  for (const k of ['sr', 'rd']) {
+    const last = P[k][P[k].length - 1];
+    S('circle', { cx: X(last[0]), cy: Y(last[1]), r: 4, class: 'dot d-' + k }, svg);
+    if (!narrow) T(svg, X(last[0]) + 10, Y(last[1]) + 4, NAMES[k], 'endlabel');
+    const md = DATA[k].median_survival_days;
+    if (md != null) S('circle', { cx: X(md), cy: Y(.5), r: 4, class: 'dot d-' + k }, svg);
+  }
+
+  const cross = S('line', { y1: M.t, y2: M.t + ih, class: 'cross', visibility: 'hidden' }, svg);
+  const dots = { sr: S('circle', { r: 4, class: 'dot d-sr', visibility: 'hidden' }, svg), rd: S('circle', { r: 4, class: 'dot d-rd', visibility: 'hidden' }, svg) };
+  let cur = -1;
+  function show(t, cx, cy) {
+    cur = t;
+    const x = X(t);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    const rows = [];
+    for (const k of ['sr', 'rd']) {
+      const p = kmAt(P[k], t);
+      dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', Y(p[1])); dots[k].setAttribute('visibility', 'visible');
+      rows.push({ key: 'k-' + k, value: pct(p[1]), name: `${NAMES[k]} (95% CI ${pct(p[2])}–${pct(p[3])})` });
+    }
+    if (cx == null) { const r = svg.getBoundingClientRect(); cx = r.left + x * r.width / W; cy = r.top + M.t * r.height / H_; }
+    tipShow(`Day ${nf.format(t)} · still active`, rows, cx, cy);
+  }
+  function hide() { cur = -1; cross.setAttribute('visibility', 'hidden'); dots.sr.setAttribute('visibility', 'hidden'); dots.rd.setAttribute('visibility', 'hidden'); tipHide(); }
+  svg.addEventListener('pointermove', e => {
+    const px = svgPoint(svg, e, W);
+    if (px < M.l - 10 || px > M.l + iw + 10) return hide();
+    show(Math.max(0, Math.min(xMax, Math.round((px - M.l) / iw * xMax))), e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('blur', hide);
+  keyNav(svg, () => cur, t => show(t), xMax + 1, 5);
+  host.replaceChildren(svg);
+}
+function kmTable() {
+  const days = [1, 7, 30, 90, 180, 365, 540, 730, Math.min(DATA.sr.km[DATA.sr.km.length - 1][0], DATA.rd.km[DATA.rd.km.length - 1][0])];
+  tableView('tv-km', ['Day', 'Silk Road forum', '95% CI', 'r/SilkRoad', '95% CI'], days.map(t => {
+    const a = kmAt(DATA.sr.km, t), b = kmAt(DATA.rd.km, t);
+    return [nf.format(t), pct(a[1]), `${pct(a[2])}–${pct(a[3])}`, pct(b[1]), `${pct(b[2])}–${pct(b[3])}`];
+  }));
+  const set = (k, v) => { const el = document.querySelector(`[data-km="${k}"]`); if (el) el.textContent = v; };
+  set('median-sr', DATA.sr.median_survival_days); set('median-rd', DATA.rd.median_survival_days);
+  set('y1-sr', pct(DATA.sr.S_365, 0)); set('y1-rd', pct(DATA.rd.S_365, 0));
+}
+
+/* ================= Flip chart (Cox model 6) ================= */
+const FLIP = [
+  { name: 'Use of social words', s: -1.410, sStar: '**', i: 2.844, iStar: '***' },
+  { name: 'Network reciprocity', s: -0.012, sStar: '', i: 1.898, iStar: '***' },
+  { name: 'Positive feedback received', s: -0.061, sStar: '', i: 0.992, iStar: '', ns: true },
+  { name: 'Negative feedback received', s: -1.681, sStar: '*', i: 5.776, iStar: '***' }
+];
+function hbarPath(x0, x1, y, h, r) {
+  const w = Math.abs(x1 - x0);
+  if (w < 0.5) return `M${x0},${y}h0.5v${h}h-0.5Z`;
+  r = Math.min(r, w, h / 2);
+  if (x1 >= x0) return `M${x0},${y}H${x1 - r}A${r},${r} 0 0 1 ${x1},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x1 - r},${y + h}H${x0}Z`;
+  return `M${x0},${y}H${x1 + r}A${r},${r} 0 0 0 ${x1},${y + r}V${y + h - r}A${r},${r} 0 0 0 ${x1 + r},${y + h}H${x0}Z`;
+}
+function renderFlip() {
+  const host = document.getElementById('flip');
+  const W = Math.max(300, host.clientWidth || 700), narrow = W < 600;
+  const barH = 14, gap = 2, labelH = 24, rowGap = 22, rowH = labelH + barH * 2 + gap + rowGap;
+  const M = { t: 6, r: narrow ? 52 : 70, b: 30, l: narrow ? 52 : 70 };
+  const H_ = M.t + FLIP.length * rowH - rowGap + 12 + M.b;
+  const iw = W - M.l - M.r, plotB = H_ - M.b;
+  const lo = -2.5, hi = 4.5, X = v => M.l + iw * (v - lo) / (hi - lo);
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H_}`, width: W, height: H_, class: 'chart', role: 'img',
+    'aria-label': 'Diverging bar chart of Cox model 6 coefficients. On r/SilkRoad, social words, reciprocity and negative feedback have zero or negative coefficients, meaning longer participation. On the Silk Road forum the implied coefficients are positive: social words +1.43, reciprocity +1.89, negative feedback +4.10, meaning earlier exit. Positive feedback differences are not significant.' });
+  const ticks = narrow ? [-2, 0, 2, 4] : [-2, -1, 0, 1, 2, 3, 4];
+  ticks.forEach(t => T(svg, X(t), plotB + 18, t === 0 ? '0' : signed(t, 0), 'tick', 'middle'));
+  FLIP.forEach((r, ri) => {
+    const y0 = M.t + ri * rowH;
+    const gy1 = y0 + labelH - 5, gy2 = y0 + labelH + barH * 2 + gap + 5;
+    ticks.forEach(t => { if (t !== 0) S('line', { x1: X(t), x2: X(t), y1: gy1, y2: gy2, class: 'grid' }, svg); });
+    S('line', { x1: X(0), x2: X(0), y1: gy1, y2: ri === FLIP.length - 1 ? plotB : gy2, class: 'axis' }, svg);
+    const lab = T(svg, X(lo), y0 + 15, r.name, 'rowlabel');
+    if (r.ns) { const ts = S('tspan', { class: 'ns' }, lab); ts.textContent = narrow ? ' · n.s.' : '  · difference n.s.'; }
+    const dVal = r.s + r.i;
+    const bars = [
+      { k: 'rd', v: r.s, y: y0 + labelH, label: signed(r.s, 2) + r.sStar, tipName: 'r/SilkRoad (Surface Web), model 6 coefficient' },
+      { k: 'sr', v: dVal, y: y0 + labelH + barH + gap, label: signed(dVal, 2), tipName: `Silk Road forum (Dark Web) = ${signed(r.s, 3)} ${signed(r.i, 3)}${r.iStar} interaction` }
+    ];
+    bars.forEach(b => {
+      const hit = S('rect', { x: M.l - 40, y: b.y - 1, width: iw + 80, height: barH + 2, class: 'barhit', tabindex: '0',
+        'aria-label': `${r.name}, ${b.k === 'sr' ? 'Silk Road forum' : 'r/SilkRoad'}: B ${b.label}` }, svg);
+      S('path', { d: hbarPath(X(0), X(b.v), b.y, barH, 4), class: 'b-' + b.k + (r.ns ? ' faded' : '') }, svg);
+      const tx = b.v >= 0 ? X(b.v) + 6 : X(b.v) - 6;
+      T(svg, tx, b.y + 11, minus(b.label), 'val', b.v >= 0 ? 'start' : 'end');
+      const fire = (cx, cy) => tipShow(r.name, [{ key: 'k-' + b.k, value: 'B ' + b.label, name: b.tipName }], cx, cy);
+      hit.addEventListener('pointermove', e => fire(e.clientX, e.clientY));
+      hit.addEventListener('pointerleave', tipHide);
+      hit.addEventListener('focus', () => { const bb = hit.getBoundingClientRect(); fire(bb.left + bb.width / 2, bb.top); });
+      hit.addEventListener('blur', tipHide);
+    });
+  });
+  host.replaceChildren(svg);
+}
+function flipTable() {
+  tableView('tv-flip', ['Predictor', 'Surface Web B', 'Interaction (Dark Web)', 'Dark Web B (implied)'],
+    FLIP.map(r => [r.name, signed(r.s, 3) + r.sStar, signed(r.i, 3) + r.iStar, signed(r.s + r.i, 3)]));
+}
+
+/* ================= Shared vocabulary: rank-to-rank links ================= */
+// Top 20 nouns by summed TF-IDF weight in each forum; value = % of posts containing the word.
+const VOCAB = {"sr":[["vendor",8.62],["time",11.12],["order",8.11],["post",5.5],["way",7.65],["btc",3.87],["account",4.38],["thread",4.22],["day",4.89],["mdma",3.22],["product",4.46],["spam",0.94],["money",4.22],["stuff",3.93],["address",3.04],["thing",4.39],["shipping",3.39],["price",3.19],["lot",4.15],["feedback",2.74]],"rd":[["vendor",5.73],["order",5.15],["time",5.99],["way",4.0],["account",3.01],["address",2.9],["money",3.09],["btc",2.42],["post",2.74],["bitcoin",2.02],["package",2.54],["tor",1.98],["mdma",1.86],["thing",2.44],["guy",2.16],["day",2.25],["product",2.25],["stuff",2.2],["lot",2.35],["site",1.92]]};
+function renderVocab() {
+  const host = document.getElementById('vocab');
+  if (!host) return;
+  const W = Math.max(280, host.clientWidth || 420), narrow = W < 400;
+  const n = VOCAB.sr.length, rowH = narrow ? 21 : 22, headH = 26;
+  const H_ = headH + n * rowH + 2;
+  const numW = narrow ? 22 : 26, colW = narrow ? 92 : 112;
+  const lx = numW + colW, rx = W - numW - colW;
+  const rankOf = { sr: new Map(VOCAB.sr.map((d, i) => [d[0], i])), rd: new Map(VOCAB.rd.map((d, i) => [d[0], i])) };
+  const Y = i => headH + i * rowH + rowH / 2;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H_}`, width: W, height: H_, class: 'chart vocab', role: 'img',
+    'aria-label': 'Rank-to-rank chart of the top 20 nouns in each forum. 15 of the 20 are shared, and links join each shared word across the two lists. Vendor, time, order, way, account and post are near the top of both. Only the Silk Road forum list has thread, spam, shipping, price and feedback; only the r/SilkRoad list has bitcoin, package, tor, guy and site.' });
+  const defs = S('defs', null, svg);
+  const grad = S('linearGradient', { id: 'vgrad', gradientUnits: 'userSpaceOnUse', x1: lx + 8, x2: rx - 8, y1: 0, y2: 0 }, defs);
+  S('stop', { offset: '0', style: 'stop-color:var(--sr)' }, grad);
+  S('stop', { offset: '1', style: 'stop-color:var(--rd)' }, grad);
+  T(svg, numW, 14, 'Silk Road forum', 'note', 'start');
+  T(svg, W - numW, 14, 'r/SilkRoad', 'note', 'end');
+  const links = S('g', null, svg), labels = S('g', null, svg);
+  const groups = new Map();
+  const reg = (w, el) => { if (!groups.has(w)) groups.set(w, []); groups.get(w).push(el); };
+  for (const [w, i] of rankOf.sr) {
+    if (!rankOf.rd.has(w)) continue;
+    const j = rankOf.rd.get(w), x0 = lx + 8, x1 = rx - 8, mx = (x0 + x1) / 2;
+    reg(w, S('path', { d: `M${x0},${Y(i)}C${mx},${Y(i)} ${mx},${Y(j)} ${x1},${Y(j)}`, class: 'vlink' }, links));
+  }
+  const word = (side, [w, p], i) => {
+    const shared = rankOf[side === 'sr' ? 'rd' : 'sr'].has(w);
+    const g = S('g', { class: 'vword' + (shared ? '' : ' solo'), tabindex: '0',
+      'aria-label': `${w}: rank ${i + 1} on ${NAMES[side]}${shared ? ', rank ' + (rankOf[side === 'sr' ? 'rd' : 'sr'].get(w) + 1) + ' on ' + NAMES[side === 'sr' ? 'rd' : 'sr'] : ', not in the other top 20'}` }, labels);
+    S('rect', { x: side === 'sr' ? 0 : rx - 4, y: Y(i) - rowH / 2, width: numW + colW + 4, height: rowH, class: 'barhit' }, g);
+    if (side === 'sr') {
+      T(g, 0, Y(i) + 4, String(i + 1).padStart(2, '0'), 'vrank', 'start');
+      T(g, lx, Y(i) + 4.5, w, 'vtext', 'end');
+      S('circle', { cx: lx + 6, cy: Y(i), r: shared ? 3 : 2, class: shared ? 'd-sr' : 'vdot-solo' }, g);
+    } else {
+      S('circle', { cx: rx - 6, cy: Y(i), r: shared ? 3 : 2, class: shared ? 'd-rd' : 'vdot-solo' }, g);
+      T(g, rx, Y(i) + 4.5, w, 'vtext', 'start');
+      T(g, W, Y(i) + 4, String(i + 1).padStart(2, '0'), 'vrank', 'end');
+    }
+    reg(w, g);
+    const fire = (x, y) => {
+      const rows = ['sr', 'rd'].filter(k => rankOf[k].has(w)).map(k => {
+        const r = rankOf[k].get(w);
+        return { key: 'k-' + k, value: '#' + (r + 1), name: `${NAMES[k]} · in ${VOCAB[k][r][1].toFixed(1)}% of posts` };
+      });
+      if (!shared) rows.push({ key: '', value: '–', name: `not in the ${NAMES[side === 'sr' ? 'rd' : 'sr']} top 20` });
+      tipShow(w, rows, x, y);
+    };
+    const on = () => { svg.classList.add('hl'); groups.get(w).forEach(e => e.classList.add('on')); };
+    const off = () => { svg.classList.remove('hl'); groups.get(w).forEach(e => e.classList.remove('on')); tipHide(); };
+    g.addEventListener('pointermove', e => { on(); fire(e.clientX, e.clientY); });
+    g.addEventListener('pointerleave', off);
+    g.addEventListener('focus', () => { on(); const b = g.getBoundingClientRect(); fire(b.left + b.width / 2, b.top); });
+    g.addEventListener('blur', off);
+  };
+  VOCAB.sr.forEach((d, i) => word('sr', d, i));
+  VOCAB.rd.forEach((d, i) => word('rd', d, i));
+  host.replaceChildren(svg);
+}
+function vocabTable() {
+  tableView('tv-vocab', ['Rank', 'Silk Road forum', '% of posts', 'r/SilkRoad', '% of posts'],
+    VOCAB.sr.map((d, i) => [String(i + 1), d[0], d[1].toFixed(1) + '%', VOCAB.rd[i][0], VOCAB.rd[i][1].toFixed(1) + '%']));
+}
+
+/* ================= Topic shares: mirrored bars ================= */
+// Share of posts by dominant LDA topic (K = 16), from the paper, normalized to 100%.
+const TSHARE = [
+  // [topic id, short label, Silk Road forum %, r/SilkRoad %]
+  [0, 'General talk', 35.4, 42.3], [1, 'Vendor reviews', 0.9, 0.6], [2, 'Chatter & scams', 18.5, 13.4],
+  [3, 'Experiences', 2.5, 2.0], [4, 'Drugs & security', 2.0, 2.0], [5, 'Tech & casual', 2.3, 3.1],
+  [6, 'Informal chat', 2.6, 2.8], [7, 'Accounts & money', 2.0, 1.6], [8, 'Platform & police', 1.8, 1.7],
+  [9, 'Buying & legal risk', 1.7, 1.0], [10, 'Stealth shipping', 2.3, 1.1], [11, 'Encryption', 1.7, 1.6],
+  [12, 'LSD & disputes', 5.9, 6.2], [13, 'Product quality', 16.1, 16.3], [14, 'Weapons & tools', 1.8, 1.4],
+  [15, 'News & arrests', 2.3, 2.7]
+];
+function renderTopicShare() {
+  const host = document.getElementById('topicshare');
+  if (!host) return;
+  const rows = TSHARE.slice().sort((a, b) => (b[2] + b[3]) - (a[2] + a[3]));
+  const W = Math.max(300, host.clientWidth || 560), narrow = W < 480;
+  const mid = narrow ? 128 : 150, valW = narrow ? 34 : 40;
+  const rowH = narrow ? 24 : 26, barH = narrow ? 10 : 12, headH = 26;
+  const H_ = headH + rows.length * rowH + 4;
+  const cx = W / 2, half = (W - mid) / 2 - valW, max = 45;
+  const L = v => cx - mid / 2 - half * v / max, R = v => cx + mid / 2 + half * v / max;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H_}`, width: W, height: H_, class: 'chart', role: 'img',
+    'aria-label': 'Mirrored bar chart of the share of posts in each of 16 LDA topics. Silk Road forum bars extend left, r/SilkRoad bars extend right. The profiles match: general talk holds 35% and 42%, chatter and scams 19% and 13%, product quality 16% on both, LSD and disputes 6% on both; every other topic is about 1 to 3% on both.' });
+  T(svg, cx - mid / 2 - 2, 14, '← Silk Road forum', 'note', 'end');
+  T(svg, cx + mid / 2 + 2, 14, 'r/SilkRoad →', 'note', 'start');
+  [10, 20, 30, 40].forEach(t => {
+    if (half * t / max < 22) return;
+    S('line', { x1: L(t), x2: L(t), y1: headH - 4, y2: H_ - 2, class: 'grid' }, svg);
+    S('line', { x1: R(t), x2: R(t), y1: headH - 4, y2: H_ - 2, class: 'grid' }, svg);
+  });
+  S('line', { x1: cx - mid / 2, x2: cx - mid / 2, y1: headH - 4, y2: H_ - 2, class: 'axis' }, svg);
+  S('line', { x1: cx + mid / 2, x2: cx + mid / 2, y1: headH - 4, y2: H_ - 2, class: 'axis' }, svg);
+  rows.forEach(([id, label, sr, rd], i) => {
+    const y = headH + i * rowH + (rowH - barH) / 2;
+    const full = TOPICS.find(t => t[0] === id);
+    const hit = S('rect', { x: 0, y: headH + i * rowH, width: W, height: rowH, class: 'barhit', tabindex: '0',
+      'aria-label': `Topic ${id}, ${full ? full[1] : label}: Silk Road forum ${sr.toFixed(1)}%, r/SilkRoad ${rd.toFixed(1)}%` }, svg);
+    const g = S('g', { class: 'trow' }, svg);
+    S('path', { d: hbarPath(cx - mid / 2, L(sr), y, barH, 4), class: 'b-sr' }, g);
+    S('path', { d: hbarPath(cx + mid / 2, R(rd), y, barH, 4), class: 'b-rd' }, g);
+    T(g, L(sr) - 5, y + barH - 2, sr.toFixed(1) + '%', 'val', 'end');
+    T(g, R(rd) + 5, y + barH - 2, rd.toFixed(1) + '%', 'val', 'start');
+    T(g, cx, y + barH - 2, label, narrow ? 'tlabel sm' : 'tlabel', 'middle');
+    const fire = (x, yy) => tipShow(`Topic ${id} · ${full ? full[1] : label}`, [
+      { key: 'k-sr', value: sr.toFixed(1) + '%', name: 'of Silk Road forum posts' },
+      { key: 'k-rd', value: rd.toFixed(1) + '%', name: 'of r/SilkRoad posts' }], x, yy);
+    hit.addEventListener('pointermove', e => fire(e.clientX, e.clientY));
+    hit.addEventListener('pointerleave', tipHide);
+    hit.addEventListener('focus', () => { const b = hit.getBoundingClientRect(); fire(b.left + b.width / 2, b.top); });
+    hit.addEventListener('blur', tipHide);
+  });
+  host.replaceChildren(svg);
+}
+function topicShareTable() {
+  tableView('tv-topicshare', ['Topic', 'Label', 'Silk Road forum', 'r/SilkRoad'],
+    TSHARE.map(([id, label, sr, rd]) => [String(id), (TOPICS.find(t => t[0] === id) || [0, label])[1], sr.toFixed(1) + '%', rd.toFixed(1) + '%']));
+}
+
+/* ================= HTML bar lists ================= */
+function hbarList(host, items, cls, unitName, opts = {}) {
+  const max = Math.max(...items.map(d => d[1]));
+  const total = items.reduce((a, d) => a + d[1], 0);
+  host.replaceChildren();
+  for (const [name, v, extra] of items) {
+    const row = H('div', 'hrow');
+    row.tabIndex = 0;
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', `${name}: ${opts.fmt ? opts.fmt(v) : nf.format(v)} ${unitName}`);
+    const lab = H('span', 'hlab', name); lab.title = name;
+    const track = H('span', 'htrack');
+    const bar = H('span', 'hbar ' + (extra?.cls || cls));
+    bar.style.width = `calc((100% - 76px) * ${v / max})`;
+    const val = H('span', 'hval', opts.fmt ? opts.fmt(v) : nf.format(v));
+    track.append(bar, val);
+    row.append(lab, track);
+    const fire = (cx, cy) => tipShow(extra?.title || name, [{ key: 'k-' + (extra?.k || cls.slice(2)), value: opts.fmt ? opts.fmt(v) : nf.format(v),
+      name: opts.share === false ? (extra?.name || unitName) : `${unitName} · ${pct(v / total)} of total` }], cx, cy);
+    row.addEventListener('pointermove', e => fire(e.clientX, e.clientY));
+    row.addEventListener('pointerleave', tipHide);
+    row.addEventListener('focus', () => { const b = bar.getBoundingClientRect(); fire(b.right, b.top); });
+    row.addEventListener('blur', tipHide);
+    host.appendChild(row);
+  }
+}
+const SUBFORUMS = [['Newbie discussion', 230944], ['Rumor mill', 159193], ['Off-topic', 108150], ['Product offers', 79479], ['Silk Road discussion', 72752], ['Security', 61944], ['Drug safety', 44445], ['Product requests', 37525], ['Shipping', 31741], ['Technical support', 10963], ['Vendor Roundtable', 10780], ['Philosophy, Economics, and Justice', 10056], ['Customer support', 7428], ['Feature requests', 5641], ['Legal', 1103], ['Bug reports', 817]];
+const RANKS = [['Newbie', 30455], ['Jr. Member', 5705], ['Full Member', 1819], ['Guest', 952], ['Sr. Member', 499], ['Hero Member', 259], ['Global Moderator', 3], ['Administrator', 1], ['First Mate', 1], ['Silk Road Revolutionary', 1]];
+function renderLists() {
+  hbarList(document.getElementById('subforums'), SUBFORUMS, 'b-sr', 'posts');
+  hbarList(document.getElementById('ranks'), RANKS, 'b-sr', 'accounts');
+  const tot = a => a.reduce((s, d) => s + d[1], 0);
+  tableView('tv-subforums', ['Subforum', 'Posts', 'Share'], SUBFORUMS.map(d => [d[0], nf.format(d[1]), pct(d[1] / tot(SUBFORUMS))]));
+  tableView('tv-ranks', ['Rank', 'Accounts', 'Share'], RANKS.map(d => [d[0], nf.format(d[1]), pct(d[1] / tot(RANKS))]));
+}
+// tabs
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab) {
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    selectTab(n); n.focus();
+  });
+});
+
+/* ================= Metric comparison (Table 4) ================= */
+const METRICS = [
+  { name: 'Use of social words', desc: 'Share of LIWC “social” words in a user’s posts', sr: 0.053, rd: 0.058, t: '−9.54', p: 'p < .001' },
+  { name: 'Network reciprocity', desc: 'Share of a user’s reply ties that are mutual', sr: 0.294, rd: 0.376, t: '−21.69', p: 'p < .001' },
+  { name: 'Positive feedback received', desc: 'Positive-emotion word share in replies a user receives', sr: 0.029, rd: 0.023, t: '14.56', p: 'p < .001' },
+  { name: 'Negative feedback received', desc: 'Negative-emotion word share in replies a user receives', sr: 0.012, rd: 0.013, t: '−1.98', p: 'p < .05' }
+];
+function renderMetrics() {
+  const host = document.getElementById('metrics');
+  host.replaceChildren();
+  METRICS.forEach(m => {
+    const card = H('article', 'card metric reveal in');
+    const head = H('div');
+    head.append(H('h3', null, m.name), H('p', 'card-sub', m.desc));
+    const bars = H('div', 'hbars');
+    hbarList(bars, [
+      ['Silk Road forum', m.sr, { cls: 'b-sr', k: 'sr', title: m.name, name: 'Silk Road forum (Dark Web), mean' }],
+      ['r/SilkRoad', m.rd, { cls: 'b-rd', k: 'rd', title: m.name, name: 'r/SilkRoad (Surface Web), mean' }]
+    ], 'b-sr', 'mean', { fmt: v => v.toFixed(3), share: false });
+    const rel = (m.sr - m.rd) / m.rd;
+    const foot = H('div', 'metric-foot');
+    const b = H('b', null, (rel < 0 ? '−' : '+') + Math.round(Math.abs(rel) * 100) + '%');
+    foot.append(b, H('span', null, 'on the Dark Web'), H('span', null, `Welch t = ${m.t}, ${m.p}`));
+    card.append(head, bars, foot);
+    host.appendChild(card);
+  });
+}
+
+/* ================= Topic explorer ================= */
+const TOPICS = [
+  [0, 'General talk & navigation', 'way, time, someone, something, road, drug, person, sr', 'tumbler, coinbase, run, wonder, jesus, shop, trace, loss'],
+  [1, 'Vendor & product reviews', 'vendor, product, order, feedback, review, buyer, customer, business', 'yeah, hit, warrant, cocaine, meth, gain, hack'],
+  [2, 'Forum chatter & scams', 'topic, scammer, thread, msg, list, bro, luck', 'bet, commission, bro, confirm, waste, event, protect'],
+  [3, 'Personal experiences & speculation', 'time, day, mg, experience, trip, week', 'bmr, gonna, profit, bud, fire, speculation'],
+  [4, 'Drugs & security practices', 'mdma, powder, pure, cocaine, meth, heroin, alcohol', 'key, message, pgp, drama, scenario'],
+  [5, 'Technical/security issues & casual talk', 'speed, drive, picture, software, secure, success, sex', 'time, vendor, way, drug, someone, order, guy'],
+  [6, 'Informal chat & humor', 'man, hey, thread, thank, yeah, plan, haha', 'activity, tax, kid, troll, joke, college'],
+  [7, 'Accounts & transactions', 'account, sr, money, btc, bitcoin, cash, buy', 'watch, web, scammer, client, youtube, wikipedia'],
+  [8, 'Platform issues & law enforcement', 'silkroad, item, user, dmt, dream', 'law, lol, proof, jail, crime, enforcement'],
+  [9, 'Buying/selling & legal risks', 'im, dont, anyone, sale, stock, dude, answer', 'court, hire, seizure, ounce, property'],
+  [10, 'Logistics & stealth shipping', 'order, package, mail, address, delivery, refund', 'stealth, weed, mg, love, feedback, theory'],
+  [11, 'Encryption & security', 'message, tor, pgp, key, security, computer', 'image, dump, exit, fight, opium'],
+  [12, 'Drugs (LSD) & disputes', 'lol, lsd, acid, report, love, watch, anxiety', 'claim, password, effort, argument, didnt'],
+  [13, 'Product quality & broader context', 'quality, price, weed, hash, gram, shipping', 'war, traffic, clearnet, stop, imgur'],
+  [14, 'Weapons & technical tools', 'test, image, view, gun, lab, depression, wiki', 'site, tor, sr, road, account, address, silk'],
+  [15, 'News & law-enforcement events', 'post, news, state, office, coupon', 'house, mail, letter, package, post, arrest, door']
+];
+function renderTopics(q) {
+  const grid = document.getElementById('topic-grid');
+  const query = (q || '').trim().toLowerCase();
+  grid.replaceChildren();
+  let n = 0;
+  for (const [id, label, sr, rd] of TOPICS) {
+    if (query && !(label + ' ' + sr + ' ' + rd).toLowerCase().includes(query)) continue;
+    n++;
+    const card = H('article', 'topic');
+    const head = H('header');
+    head.append(H('span', 'tn', 'T' + id), H('h4', null, label));
+    card.appendChild(head);
+    for (const [k, words, who] of [['sr', sr, 'Silk Road forum'], ['rd', rd, 'r/SilkRoad']]) {
+      const row = H('div', 'kw');
+      const key = H('span', 'key-line k-' + k); key.title = who; key.setAttribute('aria-label', who); key.setAttribute('role', 'img');
+      const chips = H('div', 'chips');
+      words.split(', ').forEach(w => chips.appendChild(H('span', 'chip' + (query && w.includes(query) ? ' hit' : ''), w)));
+      row.append(key, chips);
+      card.appendChild(row);
+    }
+    grid.appendChild(card);
+  }
+  if (!n) grid.appendChild(H('p', 'empty', 'No topic matches that keyword.'));
+  document.getElementById('topic-count').textContent = query ? `${n} of 16 topics match` : '16 topics, K chosen by coherence';
+}
+document.getElementById('topic-q').addEventListener('input', e => renderTopics(e.target.value));
+
+/* ================= Links, sharing, copy ================= */
+function detectRepo() {
+  if (CONFIG.repoUrl) return CONFIG.repoUrl;
+  const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (!m) return '';
+  const first = location.pathname.split('/').filter(Boolean)[0];
+  return first && !first.includes('.') ? `https://github.com/${m[1]}/${first}` : `https://github.com/${m[1]}/${m[1]}.github.io`;
+}
+const repo = detectRepo();
+if (repo) {
+  document.querySelectorAll('[data-repo]').forEach(a => {
+    a.href = repo; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false;
+  });
+  document.querySelectorAll('[data-repo-star]').forEach(a => { a.href = repo; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false; });
+}
+if (CONFIG.paperUrl) document.querySelectorAll('[data-paper]').forEach(a => { a.href = CONFIG.paperUrl; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false; });
+
+const pageUrl = location.protocol.startsWith('http') ? location.href.split('#')[0] : (repo || '');
+const shareText = 'Tales of Twin Forums: on the Dark Web, the behaviors that keep people in a community are linked to leaving it sooner. Silk Road forum vs r/SilkRoad.';
+const enc = encodeURIComponent;
+const shares = {
+  x: `https://twitter.com/intent/tweet?text=${enc(shareText)}&url=${enc(pageUrl)}`,
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(pageUrl)}`,
+  bluesky: `https://bsky.app/intent/compose?text=${enc(shareText + ' ' + pageUrl)}`
+};
+document.querySelectorAll('[data-share]').forEach(a => { a.href = shares[a.dataset.share]; });
+
+async function copyText(text, btn, label) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+  catch { btn.textContent = 'Copy failed'; }
+  setTimeout(() => { btn.textContent = label; }, 1800);
+}
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(document.getElementById(b.dataset.copy).textContent, b, 'Copy')));
+document.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', () => copyText(pageUrl || location.href, b, 'Copy link')));
+
+/* ================= Motion & nav ================= */
+if (!reduceMotion) {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = +el.dataset.count, t0 = performance.now(), dur = 1500;
+    el.textContent = '0';
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = nf.format(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const navLinks = [...document.querySelectorAll('.nav-links a')];
+const byId = new Map(navLinks.map(a => [a.getAttribute('href').slice(1), a]));
+const so = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  navLinks.forEach(a => a.classList.remove('on'));
+  const a = byId.get(e.target.id);
+  if (a) {
+    a.classList.add('on');
+    const bar = a.parentElement;
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2 });
+  }
+}), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => so.observe(s));
+
+/* ================= Boot ================= */
+function renderCharts() { renderTimeline(); renderKM(); renderFlip(); renderVocab(); renderTopicShare(); }
+renderCharts();
+timelineTable(); kmTable(); flipTable(); vocabTable(); topicShareTable(); renderLists(); renderMetrics(); renderTopics('');
+let raf = 0, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === lastW) return;
+  lastW = innerWidth;
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(renderCharts);
+});
+})();
+</script>
+</body>
+</html>
