@@ -16,8 +16,6 @@ The Silk Road forum (Dark Web) and the subreddit r/SilkRoad (Surface Web) discus
 - **Kinder:** the replies they receive are more positive and slightly less negative.
 - **Flipped:** social talk, reciprocity and negative feedback go with staying longer on Reddit, but with leaving sooner on the Dark Web.
 
-Methods: LDA topic modeling, LIWC, reply-network measures, Kaplan–Meier curves and Cox proportional hazards models.
-
 ## Citation
 
 ```bibtex
